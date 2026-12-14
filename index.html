@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing:border-box; }
+html,body {
+  margin:0; width:1920px; height:1080px;
+  overflow:hidden; background:transparent;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+}
+.panel {
+  position:absolute;
+  bottom:45px;
+  left:50px;
+  right:50px;
+  padding:16px 28px;
+  background:rgba(5,15,30,.88);
+  color:white;
+  border-radius:8px;
+}
+.line {
+  display:flex;
+  align-items:center;
+  height:58px;
+  gap:22px;
+  white-space:nowrap;
+  font-size:25px;
+}
+.line + .line { border-top:1px solid #526174; }
+.label {
+  width:170px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+.arrival { color:#35d6ce; }
+.departure { color:#ffcc45; }
+.main { font-weight:bold; color:white; }
+.queue { color:#d6e0ed; font-size:22px; }
+.dot { color:#8ca1b8; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="line">
+    <span class="label arrival">ARRIVAL</span>
+    <span class="main">KE123</span>
+    <span>B737-800</span>
+    <span>제주 → 김포</span>
+    <span class="dot">│</span>
+    <span class="queue">OZ456 A321 · 부산 → 김포</span>
+    <span class="dot">│</span>
+    <span class="queue">7C789 B737 · 제주 → 김포</span>
+  </div>
+  <div class="line">
+    <span class="label departure">DEPARTURE</span>
+    <span class="main">KE101</span>
+    <span>A321</span>
+    <span>김포 → 제주</span>
+    <span class="dot">│</span>
+    <span class="queue">LJ201 B737 · 김포 → 부산</span>
+    <span class="dot">│</span>
+    <span class="queue">TW301 B737 · 김포 → 제주</span>
+  </div>
+</div>
+</body>
+</html>
