@@ -2,8 +2,8 @@ name: Update Gimpo Flights
 
 on:
   schedule:
-    - cron: "*/5 * * * *" # 5분마다 실행 (UTC 기준이므로 매 시각 5분 간격으로 동작)
-  workflow_dispatch:        # Actions 탭에서 수동 실행 버튼으로 바로 테스트 가능
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,12 +23,12 @@ jobs:
             const fs = require("fs");
             async function run() {
               const key = encodeURIComponent(process.env.API_KEY);
-              // 한국공항공사 실시간 운항정보 엔드포인트 및 파라미터는 발급받은 API 활용가이드에 맞춰 확인 필요
-              const url = `https://openapi.airport.co.kr/service/rest/Airport flights...serviceKey=${key}`;
+              const url = `https://apis.data.go.kr/B551178/flight-status/arrival?serviceKey=${key}&pageNo=1&numOfRows=30&resultType=json`;
               const res = await fetch(url);
               const text = await res.text();
+              console.log("HTTP Status:", res.status);
+              console.log("Response preview:", text.slice(0, 500));
               fs.writeFileSync("flights-raw.txt", text, "utf8");
-              console.log("Saved flights-raw.txt, length:", text.length);
             }
             run().catch(err => { console.error(err); process.exit(1); });
           '
