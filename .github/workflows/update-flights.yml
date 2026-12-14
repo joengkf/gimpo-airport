@@ -113,11 +113,3 @@ jobs:
           git add -A
           git diff --staged --quiet || git commit -m "Update Gimpo flight schedule"
           git push
-```[cite: 10]
-
----
-
-### 3. 적용 후 확인 사항
-1. 위 코드로 `.github/workflows/update-flights.yml`을 수정해 커밋한 뒤 **Actions → Update Gimpo Flights → Run workflow**를 실행해 보세요.
-2. 만약 여전히 `SERVICE_KEY_IS_NOT_REGISTERED_ERROR`가 나온다면, 공공데이터포털 마이페이지에서 **해당 스케줄 API 활용신청이 '승인' 상태인지**와 **게이트웨이 키 반영 시간**을 확인해 보셔야 합니다[cite: 10].
-3. 정상 데이터가 들어오면 `flights.json`이 생성되므로, 현재 사용 중인 **`index.html` 코드**를 보여주시면 자막 영역에 `departures`와 `arrivals`가 자동으로 흘러가도록 바로 연결해 드리겠습니다!
