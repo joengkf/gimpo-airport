@@ -2,7 +2,7 @@ name: Update Gimpo Flights
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,21 +15,94 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch KAC flight data
+      - name: Fetch KAC flight schedule
         env:
           API_KEY: ${{ secrets.GIMPO }}
         run: |
           node -e '
             const fs = require("fs");
-            async function run() {
-              const key = encodeURIComponent(process.env.API_KEY);
-              const url = `https://apis.data.go.kr/B551178/flight-status/arrival?serviceKey=${key}&pageNo=1&numOfRows=30&resultType=json`;
-              const res = await fetch(url);
-              const text = await res.text();
-              console.log("HTTP Status:", res.status);
-              console.log("Response preview:", text.slice(0, 500));
-              fs.writeFileSync("flights-raw.txt", text, "utf8");
+
+            function getKstDateString() {
+              const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+              const y = now.getUTCFullYear();
+              const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+              const d = String(now.getUTCDate()).padStart(2, "0");
+              return `${y}${m}${d}`;
             }
+
+            async function run() {
+              const key = encodeURIComponent((process.env.API_KEY || "").trim());
+              const schDate = getKstDateString();
+
+              const domDepUrl = `https://apis.data.go.kr/B551178/flight-schedule/dom?serviceKey=${key}&schDate=${schDate}&schDeptCityCode=GMP&pageNo=1&numOfRows=100&type=json`;
+              const domArrUrl = `https://apis.data.go.kr/B551178/flight-schedule/dom?serviceKey=${key}&schDate=${schDate}&schArrvCityCode=GMP&pageNo=1&numOfRows=100&type=json`;
+              const intDepUrl = `https://apis.data.go.kr/B551178/flight-schedule/int?serviceKey=${key}&schDate=${schDate}&schDeptCityCode=GMP&pageNo=1&numOfRows=100&type=json`;
+              const intArrUrl = `https://apis.data.go.kr/B551178/flight-schedule/int?serviceKey=${key}&schDate=${schDate}&schArrvCityCode=GMP&pageNo=1&numOfRows=100&type=json`;
+
+              const urls = { domDepUrl, domArrUrl, intDepUrl, intArrUrl };
+              const rawDump = {};
+              const departures = [];
+              const arrivals = [];
+
+              for (const [name, url] of Object.entries(urls)) {
+                const res = await fetch(url);
+                const text = await res.text();
+                rawDump[name] = text;
+                console.log(name, "HTTP:", res.status, "Preview:", text.slice(0, 200));
+
+                try {
+                  const json = JSON.parse(text);
+                  const items = json?.response?.body?.items?.item;
+                  const list = Array.isArray(items) ? items : items ? [items] : [];
+
+                  for (const item of list) {
+                    if (name === "domDepUrl") {
+                      departures.push({
+                        type: "DOM",
+                        flightId: item.domesticNum || "",
+                        airline: item.airlineKorean || "",
+                        dest: item.arrivalcity || item.arrivalcityCode || "",
+                        time: item.domesticStartTime || ""
+                      });
+                    } else if (name === "domArrUrl") {
+                      arrivals.push({
+                        type: "DOM",
+                        flightId: item.domesticNum || "",
+                        airline: item.airlineKorean || "",
+                        origin: item.startcity || item.startcityCode || "",
+                        time: item.domesticArrivalTime || ""
+                      });
+                    } else if (name === "intDepUrl") {
+                      departures.push({
+                        type: "INT",
+                        flightId: item.internationalNum || "",
+                        airline: item.airlineKorean || "",
+                        dest: item.city || item.cityCode || "",
+                        time: item.internationalTime || ""
+                      });
+                    } else if (name === "intArrUrl") {
+                      arrivals.push({
+                        type: "INT",
+                        flightId: item.internationalNum || "",
+                        airline: item.airlineKorean || "",
+                        origin: item.city || item.cityCode || "",
+                        time: item.internationalTime || ""
+                      });
+                    }
+                  }
+                } catch (e) {
+                  console.log(name, "JSON parse skipped (likely XML or error):", e.message);
+                }
+              }
+
+              fs.writeFileSync("flights-raw.txt", JSON.stringify(rawDump, null, 2), "utf8");
+              fs.writeFileSync(
+                "flights.json",
+                JSON.stringify({ updatedAt: new Date().toISOString(), schDate, departures, arrivals }, null, 2),
+                "utf8"
+              );
+            }
+
             run().catch(err => { console.error(err); process.exit(1); });
           '
 
@@ -38,5 +111,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "Update flight data"
+          git diff --staged --quiet || git commit -m "Update Gimpo flight schedule"
           git push
+```[cite: 10]
+
+---
+
+### 3. 적용 후 확인 사항
+1. 위 코드로 `.github/workflows/update-flights.yml`을 수정해 커밋한 뒤 **Actions → Update Gimpo Flights → Run workflow**를 실행해 보세요.
+2. 만약 여전히 `SERVICE_KEY_IS_NOT_REGISTERED_ERROR`가 나온다면, 공공데이터포털 마이페이지에서 **해당 스케줄 API 활용신청이 '승인' 상태인지**와 **게이트웨이 키 반영 시간**을 확인해 보셔야 합니다[cite: 10].
+3. 정상 데이터가 들어오면 `flights.json`이 생성되므로, 현재 사용 중인 **`index.html` 코드**를 보여주시면 자막 영역에 `departures`와 `arrivals`가 자동으로 흘러가도록 바로 연결해 드리겠습니다!
