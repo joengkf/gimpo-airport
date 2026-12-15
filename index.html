@@ -1,107 +1,355 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-* { box-sizing:border-box; }
-html,body {
-  margin:0; width:1920px; height:1080px;
-  overflow:hidden; background:transparent;
-  font-family:Arial,"Noto Sans KR",sans-serif;
-}
-.panel {
-  position:absolute;
-  bottom:45px;
-  left:50px;
-  right:50px;
-  padding:16px 28px;
-  background:rgba(5,15,30,.88);
-  color:white;
-  border-radius:8px;
-}
-.line {
-  display:flex;
-  align-items:center;
-  height:58px;
-  gap:22px;
-  white-space:nowrap;
-  font-size:25px;
-}
-.line + .line { border-top:1px solid #526174; }
-.label {
-  width:170px;
-  font-weight:bold;
-  letter-spacing:1px;
-}
-.arrival { color:#35d6ce; }
-.departure { color:#ffcc45; }
-.main { font-weight:bold; color:white; }
-.queue { color:#d6e0ed; font-size:22px; }
-.dot { color:#8ca1b8; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMP 김포공항 실시간 운항 HUD</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* 하단 고정 슬림 단일 라인 HUD 바 (기존 5번 스타일 대비 약 1.5배 키운 크기) */
+    #gimpo-hud-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: linear-gradient(90deg, rgba(8, 15, 30, 0.96) 0%, rgba(12, 22, 42, 0.95) 50%, rgba(8, 15, 30, 0.96) 100%);
+      border-top: 2px solid #00e5ff;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: #f8fafc;
+      z-index: 9999;
+    }
+
+    /* 좌측: LIVE 배지 + 공항명 + 실시간 KST 시계 */
+    .hud-left {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 18px;
+      border-right: 1px solid rgba(0, 229, 255, 0.28);
+      gap: 3px;
+    }
+
+    .hud-station-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: blink 1.8s infinite;
+    }
+
+    .live-badge {
+      background: rgba(0, 229, 255, 0.16);
+      color: #00e5ff;
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .airport-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: -0.3px;
+    }
+
+    .hud-clock {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    /* 중앙: 도착/출발 배지 + 최근 3편 가로 나열 */
+    .hud-center {
+      flex-grow: 1;
+      height: 100%;
+      margin: 0 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .flight-slide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .flight-slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .flight-slide.hidden {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+    }
+
+    .dir-badge {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: -0.2px;
+    }
+
+    .dir-badge.arr {
+      background: linear-gradient(90deg, #00b4d8, #00e5ff);
+      color: #04101f;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    .dir-badge.dep {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #1a1003;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+
+    .flight-list {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    .flight-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .f-time {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .f-time.arr { color: #00e5ff; }
+    .f-time.dep { color: #fbbf24; }
+
+    .f-airline {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .f-id {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .f-route {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .f-rmk {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .f-rmk.arr { color: #38bdf8; }
+    .f-rmk.dep { color: #facc15; }
+
+    .divider {
+      color: rgba(148, 163, 184, 0.4);
+      font-weight: 300;
+    }
+
+    /* 우측: 공항 운항/기상 상태 태그 */
+    .hud-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .status-tag {
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+  </style>
 </head>
 <body>
-<div class="panel">
-  <div class="line">
-    <span class="label arrival">ARRIVAL</span>
-    <span class="main">KE123</span>
-    <span>B737-800</span>
-    <span>제주 → 김포</span>
-    <span class="dot">│</span>
-    <span class="queue">OZ456 A321 · 부산 → 김포</span>
-    <span class="dot">│</span>
-    <span class="queue">7C789 B737 · 제주 → 김포</span>
+
+  <div id="gimpo-hud-bar">
+    <!-- 좌측: LIVE 및 현재 시각 -->
+    <div class="hud-left">
+      <div class="hud-station-row">
+        <span class="live-dot"></span>
+        <span class="live-badge">[LIVE]</span>
+        <span class="airport-title">GMP 김포공항</span>
+      </div>
+      <div class="hud-clock" id="hud-clock">--:-- KST</div>
+    </div>
+
+    <!-- 중앙: 도착 3편 ↔ 출발 3편 자동 전환 -->
+    <div class="hud-center">
+      <!-- 도착 슬라이드 -->
+      <div id="slide-arr" class="flight-slide active">
+        <span class="dir-badge arr">▼ 도착 ARRIVAL (최근 3편)</span>
+        <div id="list-arr" class="flight-list">운항 정보를 불러오는 중...</div>
+      </div>
+
+      <!-- 출발 슬라이드 -->
+      <div id="slide-dep" class="flight-slide hidden">
+        <span class="dir-badge dep">▲ 출발 DEPARTURE (최근 3편)</span>
+        <div id="list-dep" class="flight-list">운항 정보를 불러오는 중...</div>
+      </div>
+    </div>
+
+    <!-- 우측: 상태 표시 -->
+    <div class="hud-right">
+      <span class="status-tag">✈ [기상: 정상 운항]</span>
+      <span>•</span>
+      <span class="status-tag">[활주로: 시정 양호]</span>
+    </div>
   </div>
-  <div class="line">
-    <span class="label departure">DEPARTURE</span>
-    <span class="main">KE101</span>
-    <span>A321</span>
-    <span>김포 → 제주</span>
-    <span class="dot">│</span>
-    <span class="queue">LJ201 B737 · 김포 → 부산</span>
-    <span class="dot">│</span>
-    <span class="queue">TW301 B737 · 김포 → 제주</span>
-  </div>
-</div>
-  <div id="gimpo-flight-ticker" style="position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,0.92);color:#fff;padding:10px 16px;font-family:sans-serif;font-size:15px;z-index:9999;white-space:nowrap;overflow:hidden;">
-  <span id="ticker-text">김포공항 운항 스케줄 불러오는 중...</span>
-</div>
 
-<script>
-  function formatTime(t) {
-    if (!t || t.length < 4) return t || "";
-    return `${t.slice(0, 2)}:${t.slice(2, 4)}`;
-  }
-
-  async function loadGimpoFlights() {
-    const el = document.getElementById("ticker-text");
-    try {
-      const res = await fetch(`./flights.json?v=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-
-      const depList = (data.departures || []).map(f =>
-        `[출발 ${f.type}] ${formatTime(f.time)} ${f.airline} ${f.flightId} (${f.origin} → ${f.dest}) ${f.remark ? `[${f.remark}]` : ""}`
-      );
-      const arrList = (data.arrivals || []).map(f =>
-        `[도착 ${f.type}] ${formatTime(f.time)} ${f.airline} ${f.flightId} (${f.origin} → ${f.dest}) ${f.remark ? `[${f.remark}]` : ""}`
-      );
-      const combined = [...depList, ...arrList];
-
-      if (combined.length === 0) {
-        el.textContent = `김포공항(${data.schDate || ""}) 조회된 스케줄 데이터가 없습니다.`;
-      } else {
-        el.textContent = combined.join("   |   ");
-      }
-    } catch (err) {
-      el.textContent = `김포공항 운항 정보를 불러오지 못했습니다 (${err.message}).`;
+  <script>
+    // 실시간 한국 표준시(KST) 시계 업데이트
+    function updateClock() {
+      const now = new Date();
+      const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+      const hh = String(kst.getHours()).padStart(2, "0");
+      const mm = String(kst.getMinutes()).padStart(2, "0");
+      document.getElementById("hud-clock").textContent = `${hh}:${mm} KST`;
     }
-  }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-  loadGimpoFlights();
-  setInterval(loadGimpoFlights, 60000);
-</script>
+    // 7초마다 도착 3편 ↔ 출발 3편 부드럽게 교대
+    let showArrival = true;
+    setInterval(() => {
+      showArrival = !showArrival;
+      const arrEl = document.getElementById("slide-arr");
+      const depEl = document.getElementById("slide-dep");
+      if (showArrival) {
+        arrEl.classList.replace("hidden", "active");
+        depEl.classList.replace("active", "hidden");
+      } else {
+        depEl.classList.replace("hidden", "active");
+        arrEl.classList.replace("active", "hidden");
+      }
+    }, 7000);
+
+    function formatTime(t) {
+      if (!t || t.length < 4) return t || "";
+      return `${t.slice(0, 2)}:${t.slice(2, 4)}`;
+    }
+
+    function cleanAirportName(name) {
+      if (!name) return "";
+      return name.replace("서울/", "").trim();
+    }
+
+    // 현재 시각 기준 가장 가까운 최근/예정 3편 선별
+    function pickRecentThree(list) {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      const now = new Date();
+      const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+      const curHHMM = String(kst.getHours()).padStart(2, "0") + String(kst.getMinutes()).padStart(2, "0");
+
+      // 현재 시각 이후(또는 30분 전부터) 편 우선 선택, 없으면 마지막 3편
+      const upcoming = list.filter(f => (f.time || "0000") >= curHHMM);
+      if (upcoming.length >= 3) return upcoming.slice(0, 3);
+      return list.slice(-3);
+    }
+
+    function renderFlights(items, mode) {
+      if (!items || items.length === 0) {
+        return `<span style="color:#94a3b8;">조회된 운항 스케줄이 없습니다.</span>`;
+      }
+      return items.map(f => {
+        const timeStr = formatTime(f.time);
+        const origin = cleanAirportName(f.origin);
+        const dest = cleanAirportName(f.dest);
+        const rmk = f.remark ? `<span class="f-rmk ${mode}">[${f.remark}]</span>` : "";
+        return `
+          <span class="flight-item">
+            <span class="f-time ${mode}">${timeStr}</span>
+            <span class="f-airline">${f.airline}</span>
+            <span class="f-id">${f.flightId}</span>
+            <span class="f-route">(${origin}→${dest})</span>
+            ${rmk}
+          </span>
+        `;
+      }).join('<span class="divider">|</span>');
+    }
+
+    async function loadGimpoFlights() {
+      try {
+        const res = await fetch(`./flights.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const arr3 = pickRecentThree(data.arrivals || []);
+        const dep3 = pickRecentThree(data.departures || []);
+
+        document.getElementById("list-arr").innerHTML = renderFlights(arr3, "arr");
+        document.getElementById("list-dep").innerHTML = renderFlights(dep3, "dep");
+      } catch (err) {
+        document.getElementById("list-arr").textContent = `데이터 로드 오류 (${err.message})`;
+        document.getElementById("list-dep").textContent = `데이터 로드 오류 (${err.message})`;
+      }
+    }
+
+    loadGimpoFlights();
+    setInterval(loadGimpoFlights, 60000);
+  </script>
 </body>
 </html>
