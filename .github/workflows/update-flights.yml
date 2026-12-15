@@ -46,24 +46,43 @@ jobs:
             return `${baseUrl}?serviceKey=${serviceKey}&${params.toString()}`;
           }
 
-          function parseItems(jsonText, direction) {
+          function extractHHMM(dt) {
+            if (!dt) return "";
+            const s = String(dt).trim();
+            if (s.length >= 12) return s.slice(8, 12);
+            if (s.length >= 4) return s.slice(-4);
+            return s;
+          }
+
+          function parseItems(jsonText, fallbackDir) {
             try {
               const obj = JSON.parse(jsonText);
               const rawItems = obj?.response?.body?.items?.item;
               const list = Array.isArray(rawItems) ? rawItems : (rawItems ? [rawItems] : []);
-              return list.map(item => ({
-                direction,
-                type: item.line || "",
-                time: item.etd || item.std || "",
-                std: item.std || "",
-                etd: item.etd || "",
-                airline: item.airlineKorean || item.airlineEnglish || "",
-                flightId: item.airFln || "",
-                origin: item.boardingKor || item.boardingEng || "",
-                dest: item.arrivedKor || item.arrivedEng || "",
-                gate: item.gate || "",
-                remark: item.rmkKor || item.rmkEng || ""
-              }));
+
+              return list
+                .filter(item => item.depAirportCode === "GMP" || item.arrAirportCode === "GMP")
+                .map(item => {
+                  const ioVal = (item.io || "").toUpperCase();
+                  const direction = ioVal === "O" ? "departure" : (ioVal === "I" ? "arrival" : fallbackDir);
+                  const std = extractHHMM(item.scheduledatetime);
+                  const etd = extractHHMM(item.estimateddatetime);
+                  const time = etd || std;
+
+                  return {
+                    direction,
+                    type: item.line || "",
+                    time,
+                    std,
+                    etd,
+                    airline: item.airline || item.airlineKorean || item.airlineEnglish || "",
+                    flightId: item.flightid || item.airFln || "",
+                    origin: item.depAirport || item.depAirportEng || "",
+                    dest: item.arrAirport || item.arrAirportEng || "",
+                    gate: item.gate || "",
+                    remark: item.rmkKor || item.rmkEng || ""
+                  };
+                });
             } catch (e) {
               return [];
             }
@@ -88,8 +107,10 @@ jobs:
               rawDump[t.key] = text;
 
               const parsed = parseItems(text, t.dir);
-              if (t.dir === "departure") departures.push(...parsed);
-              else arrivals.push(...parsed);
+              for (const row of parsed) {
+                if (row.direction === "departure") departures.push(row);
+                else arrivals.push(row);
+              }
             }
 
             departures.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
