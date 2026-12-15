@@ -30,7 +30,7 @@ jobs:
           const rawKey = (process.env.API_KEY || "").trim();
           const serviceKey = rawKey.includes("%") ? rawKey : encodeURIComponent(rawKey);
 
-          const baseUrl = "https://apis.data.go.kr/B551178/flight-status/getFlightStatusList";
+          const baseUrl = "https://apis.data.go.kr/B551178/flight-status/arrival";
 
           function makeUrl(lineType, ioType) {
             const params = new URLSearchParams({
