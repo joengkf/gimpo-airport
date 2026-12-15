@@ -18,61 +18,62 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 46px;
+      height: 58px;
       background: rgba(12, 16, 24, 0.94);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
-      gap: 12px;
-      border-top: 2px solid #00b8ff;
-      font-size: 14px;
+      padding: 0 18px;
+      gap: 16px;
+      border-top: 3px solid #00b8ff;
+      font-size: 18px;
       z-index: 9999;
     }
     .hud-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-shrink: 0;
     }
     .live-badge {
       background: #e11d48;
       color: #fff;
       font-weight: 700;
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 3px;
+      font-size: 15px;
+      padding: 4px 10px;
+      border-radius: 4px;
       letter-spacing: 0.5px;
     }
     .airport-title {
       font-weight: 700;
+      font-size: 19px;
       color: #7dd3fc;
     }
     .mode-badge {
       background: #0284c7;
       color: #fff;
       font-weight: 700;
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 3px;
+      font-size: 15px;
+      padding: 4px 10px;
+      border-radius: 4px;
       flex-shrink: 0;
     }
     .flight-ticker {
       flex: 1;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 18px;
       overflow: hidden;
       white-space: nowrap;
     }
     .flight-item {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding-right: 14px;
-      border-right: 1px solid rgba(255,255,255,0.2);
-      font-size: 13px;
+      gap: 8px;
+      padding-right: 18px;
+      border-right: 1px solid rgba(255,255,255,0.25);
+      font-size: 17px;
     }
     .flight-item:last-child {
       border-right: none;
@@ -91,7 +92,7 @@
     }
     .hud-clock {
       font-weight: 700;
-      font-size: 14px;
+      font-size: 18px;
       color: #f8fafc;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
@@ -162,7 +163,6 @@
         if (seen.has(key)) continue;
         seen.add(key);
 
-        // origin이 김포로 시작하면 출발, dest가 김포로 시작하면 도착으로 판별 (없으면 fallbackKind)
         let kind = fallbackKind;
         if (origin.includes("김포") && !dest.includes("김포")) {
           kind = "DEPARTURE";
@@ -180,13 +180,11 @@
       return result;
     }
 
-    // 현재 시각(HHMM) 기준으로 직전 편 1편 + 다가오는 편들을 정렬
     function pickAroundNow(list, nowHhmm) {
       if (!list || list.length === 0) return [];
       const upcoming = list.filter((x) => x._time >= nowHhmm).sort((a, b) => a._time.localeCompare(b._time));
       const earlier = list.filter((x) => x._time < nowHhmm).sort((a, b) => b._time.localeCompare(a._time));
 
-      // 현재 시각 이후 편이 있으면 직전 1편 + 다가오는 편, 늦은 밤이라 이후 편이 없으면 가장 늦은 시간대 편 표시
       if (upcoming.length > 0) {
         return [...earlier.slice(0, 1), ...upcoming].slice(0, 3);
       }
