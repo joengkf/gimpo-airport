@@ -65,5 +65,43 @@ html,body {
     <span class="queue">TW301 B737 · 김포 → 제주</span>
   </div>
 </div>
+  <div id="gimpo-flight-ticker" style="position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,0.92);color:#fff;padding:10px 16px;font-family:sans-serif;font-size:15px;z-index:9999;white-space:nowrap;overflow:hidden;">
+  <span id="ticker-text">김포공항 운항 스케줄 불러오는 중...</span>
+</div>
+
+<script>
+  function formatTime(t) {
+    if (!t || t.length < 4) return t || "";
+    return `${t.slice(0, 2)}:${t.slice(2, 4)}`;
+  }
+
+  async function loadGimpoFlights() {
+    const el = document.getElementById("ticker-text");
+    try {
+      const res = await fetch(`./flights.json?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      const depList = (data.departures || []).map(f =>
+        `[출발 ${f.type}] ${formatTime(f.time)} ${f.airline} ${f.flightId} (${f.origin} → ${f.dest}) ${f.remark ? `[${f.remark}]` : ""}`
+      );
+      const arrList = (data.arrivals || []).map(f =>
+        `[도착 ${f.type}] ${formatTime(f.time)} ${f.airline} ${f.flightId} (${f.origin} → ${f.dest}) ${f.remark ? `[${f.remark}]` : ""}`
+      );
+      const combined = [...depList, ...arrList];
+
+      if (combined.length === 0) {
+        el.textContent = `김포공항(${data.schDate || ""}) 조회된 스케줄 데이터가 없습니다.`;
+      } else {
+        el.textContent = combined.join("   |   ");
+      }
+    } catch (err) {
+      el.textContent = `김포공항 운항 정보를 불러오지 못했습니다 (${err.message}).`;
+    }
+  }
+
+  loadGimpoFlights();
+  setInterval(loadGimpoFlights, 60000);
+</script>
 </body>
 </html>
