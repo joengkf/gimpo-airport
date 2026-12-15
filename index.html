@@ -19,80 +19,79 @@
       right: 0;
       bottom: 0;
       height: 58px;
-      background: rgba(12, 16, 24, 0.94);
+      background: rgba(12, 16, 24, 0.95);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
-      gap: 16px;
+      padding: 0 14px;
+      gap: 12px;
       border-top: 3px solid #00b8ff;
-      font-size: 18px;
+      font-size: 16px;
       z-index: 9999;
     }
     .hud-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .live-badge {
       background: #e11d48;
       color: #fff;
       font-weight: 700;
-      font-size: 15px;
-      padding: 4px 10px;
+      font-size: 14px;
+      padding: 3px 8px;
       border-radius: 4px;
       letter-spacing: 0.5px;
     }
     .airport-title {
       font-weight: 700;
-      font-size: 19px;
+      font-size: 17px;
       color: #7dd3fc;
     }
     .mode-badge {
       background: #0284c7;
       color: #fff;
       font-weight: 700;
-      font-size: 15px;
-      padding: 4px 10px;
+      font-size: 14px;
+      padding: 3px 9px;
       border-radius: 4px;
+      min-width: 106px;
+      text-align: center;
       flex-shrink: 0;
+    }
+    .mode-badge.arr-mode {
+      background: #1d4ed8;
     }
     .flight-ticker {
       flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       overflow: hidden;
       white-space: nowrap;
     }
     .flight-item {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding-right: 18px;
+      gap: 7px;
+      padding-right: 14px;
       border-right: 1px solid rgba(255,255,255,0.25);
-      font-size: 17px;
+      font-size: 15px;
     }
     .flight-item:last-child {
       border-right: none;
+      padding-right: 0;
     }
     .flight-no {
       color: #fde047;
       font-weight: 700;
     }
-    .status-dep {
-      color: #86efac;
-      font-weight: 700;
-    }
-    .status-arr {
-      color: #93c5fd;
-      font-weight: 700;
-    }
     .hud-clock {
       font-weight: 700;
-      font-size: 18px;
+      font-size: 16px;
       color: #f8fafc;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
@@ -104,7 +103,7 @@
     <div class="hud-left">
       <span class="live-badge">LIVE</span>
       <span class="airport-title">GMP 김포공항</span>
-      <span id="hud-mode" class="mode-badge">ARRIVAL</span>
+      <span id="hud-mode" class="mode-badge">DEPARTURE</span>
     </div>
     <div id="flight-ticker" class="flight-ticker">
       <span class="flight-item">김포공항 스케줄(flights.json) 불러오는 중...</span>
@@ -114,7 +113,10 @@
 
   <script>
     const FLIGHTS_URL = "./flights.json";
+    const MODE_SWITCH_MS = 6000;
+
     let lastPayload = null;
+    let currentKind = "DEPARTURE";
 
     function getNowKstParts() {
       const now = new Date();
@@ -180,7 +182,7 @@
       return result;
     }
 
-    function pickAroundNow(list, nowHhmm) {
+    function pickThreeAroundNow(list, nowHhmm) {
       if (!list || list.length === 0) return [];
       const upcoming = list.filter((x) => x._time >= nowHhmm).sort((a, b) => a._time.localeCompare(b._time));
       const earlier = list.filter((x) => x._time < nowHhmm).sort((a, b) => b._time.localeCompare(a._time));
@@ -191,37 +193,44 @@
       return [...list].sort((a, b) => b._time.localeCompare(a._time)).slice(0, 3);
     }
 
-    function renderSchedule(payload) {
+    function renderActiveMode() {
+      if (!lastPayload) return;
+
       const ticker = document.getElementById("flight-ticker");
       const modeBadge = document.getElementById("hud-mode");
       const { hhmm } = getNowKstParts();
 
-      const depClean = dedupeFlights(payload.departures, "DEPARTURE");
-      const arrClean = dedupeFlights(payload.arrivals, "ARRIVAL");
+      const depClean = dedupeFlights(lastPayload.departures, "DEPARTURE");
+      const arrClean = dedupeFlights(lastPayload.arrivals, "ARRIVAL");
       const allClean = [...depClean, ...arrClean];
 
-      if (allClean.length === 0) {
+      let activeKind = currentKind;
+      let filtered = allClean.filter((x) => x._kind === activeKind);
+
+      if (filtered.length === 0) {
+        filtered = allClean;
+      }
+
+      const picked = pickThreeAroundNow(filtered, hhmm);
+      if (picked.length === 0) {
         ticker.innerHTML = `<span class="flight-item">표시할 김포공항 스케줄이 없습니다.</span>`;
         return;
       }
 
-      const picked = pickAroundNow(allClean, hhmm);
-      modeBadge.textContent = picked[0]._kind;
+      const displayKind = picked[0]._kind || activeKind;
+      const isDep = displayKind === "DEPARTURE";
+      modeBadge.textContent = isDep ? "DEPARTURE" : "ARRIVAL";
+      modeBadge.classList.toggle("arr-mode", !isDep);
 
       ticker.innerHTML = picked.map((item) => {
-        const isDep = item._kind === "DEPARTURE";
-        const badgeText = isDep ? "DEPARTURE" : "ARRIVAL";
-        const badgeCls = isDep ? "status-dep" : "status-arr";
         const route = `${item.origin || ""}→${item.dest || ""}`;
-        const timeDisp = formatHhmm(item._time);
 
         return `
           <span class="flight-item">
-            <span class="${badgeCls}">[${badgeText}]</span>
             <span class="flight-no">${item.flightId || ""}</span>
             <span>${item.airline || ""}</span>
             <span>${route}</span>
-            <span>${timeDisp}</span>
+            <span>${formatHhmm(item._time)}</span>
           </span>
         `;
       }).join("");
@@ -231,12 +240,11 @@
       try {
         const res = await fetch(`${FLIGHTS_URL}?_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        lastPayload = data;
-        renderSchedule(data);
+        lastPayload = await res.json();
+        renderActiveMode();
       } catch (err) {
         if (lastPayload) {
-          renderSchedule(lastPayload);
+          renderActiveMode();
         } else {
           document.getElementById("flight-ticker").innerHTML =
             `<span class="flight-item">flights.json 연결 확인 중 (${err.message})</span>`;
@@ -249,6 +257,11 @@
 
     loadFlights();
     setInterval(loadFlights, 10000);
+
+    setInterval(() => {
+      currentKind = currentKind === "DEPARTURE" ? "ARRIVAL" : "DEPARTURE";
+      renderActiveMode();
+    }, MODE_SWITCH_MS);
   </script>
 </body>
 </html>
