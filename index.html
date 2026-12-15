@@ -19,7 +19,7 @@
       font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* 하단 고정 슬림 단일 라인 HUD 바 (기존 5번 스타일 대비 약 1.5배 키운 크기) */
+    /* 하단 고정 슬림 단일 라인 HUD 바 */
     #gimpo-hud-bar {
       position: fixed;
       bottom: 0;
@@ -32,62 +32,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
+      padding: 0 22px;
       color: #f8fafc;
       z-index: 9999;
     }
 
-    /* 좌측: LIVE 배지 + 공항명 + 실시간 KST 시계 */
+    /* 좌측: 빨간색 사각 LIVE 배지 + 큼직한 GMP 김포공항 */
     .hud-left {
       flex-shrink: 0;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-right: 18px;
-      border-right: 1px solid rgba(0, 229, 255, 0.28);
-      gap: 3px;
-    }
-
-    .hud-station-row {
-      display: flex;
       align-items: center;
-      gap: 7px;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      animation: blink 1.8s infinite;
+      gap: 12px;
+      padding-right: 20px;
+      border-right: 1px solid rgba(0, 229, 255, 0.28);
+      height: 40px;
     }
 
     .live-badge {
-      background: rgba(0, 229, 255, 0.16);
-      color: #00e5ff;
-      border: 1px solid rgba(0, 229, 255, 0.5);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
+      background-color: #e60012;
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.8px;
+      line-height: 1.15;
+      box-shadow: 0 0 10px rgba(230, 0, 18, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .airport-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #e2e8f0;
-      letter-spacing: -0.3px;
-    }
-
-    .hud-clock {
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: 0.5px;
-      line-height: 1.1;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
     }
 
     /* 중앙: 도착/출발 배지 + 최근 3편 가로 나열 */
@@ -197,44 +178,43 @@
       font-weight: 300;
     }
 
-    /* 우측: 공항 운항/기상 상태 태그 */
+    /* 우측: 큼직한 실시간 KST 시계 */
     .hud-right {
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding-left: 18px;
-      border-left: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #94a3b8;
+      justify-content: flex-end;
+      padding-left: 20px;
+      border-left: 1px solid rgba(0, 229, 255, 0.28);
+      height: 40px;
     }
 
-    .status-tag {
-      color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 4px 10px;
-      border-radius: 6px;
+    .hud-clock {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 23px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.8px;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
     }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+    .hud-clock-unit {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
     }
   </style>
 </head>
 <body>
 
   <div id="gimpo-hud-bar">
-    <!-- 좌측: LIVE 및 현재 시각 -->
+    <!-- 좌측: 빨간색 사각 LIVE 배지 + GMP 김포공항 -->
     <div class="hud-left">
-      <div class="hud-station-row">
-        <span class="live-dot"></span>
-        <span class="live-badge">[LIVE]</span>
-        <span class="airport-title">GMP 김포공항</span>
-      </div>
-      <div class="hud-clock" id="hud-clock">--:-- KST</div>
+      <span class="live-badge">LIVE</span>
+      <span class="airport-title">GMP 김포공항</span>
     </div>
 
     <!-- 중앙: 도착 3편 ↔ 출발 3편 자동 전환 -->
@@ -252,11 +232,10 @@
       </div>
     </div>
 
-    <!-- 우측: 상태 표시 -->
+    <!-- 우측: 큼직한 실시간 KST 시계 -->
     <div class="hud-right">
-      <span class="status-tag">✈ [기상: 정상 운항]</span>
-      <span>•</span>
-      <span class="status-tag">[활주로: 시정 양호]</span>
+      <span class="hud-clock" id="hud-clock">--:--:--</span>
+      <span class="hud-clock-unit">KST</span>
     </div>
   </div>
 
@@ -267,7 +246,8 @@
       const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
       const hh = String(kst.getHours()).padStart(2, "0");
       const mm = String(kst.getMinutes()).padStart(2, "0");
-      document.getElementById("hud-clock").textContent = `${hh}:${mm} KST`;
+      const ss = String(kst.getSeconds()).padStart(2, "0");
+      document.getElementById("hud-clock").textContent = `${hh}:${mm}:${ss}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -304,7 +284,6 @@
       const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
       const curHHMM = String(kst.getHours()).padStart(2, "0") + String(kst.getMinutes()).padStart(2, "0");
 
-      // 현재 시각 이후(또는 30분 전부터) 편 우선 선택, 없으면 마지막 3편
       const upcoming = list.filter(f => (f.time || "0000") >= curHHMM);
       if (upcoming.length >= 3) return upcoming.slice(0, 3);
       return list.slice(-3);
