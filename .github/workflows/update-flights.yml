@@ -32,13 +32,34 @@ jobs:
 
           const baseUrl = "https://apis.data.go.kr/B551178/flight-status/arrival";
 
+          const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+          const ymd = nowKst.toISOString().slice(0, 10).replace(/-/g, "");
+
+          // 현재 KST 기준 -30분 ~ +120분 범위로 좁혀 지금 시간대 편을 우선 조회
+          const startKst = new Date(nowKst.getTime() - 30 * 60 * 1000);
+          const endKst = new Date(nowKst.getTime() + 120 * 60 * 1000);
+
+          const startDayStr = startKst.toISOString().slice(0, 10);
+          const nowDayStr = nowKst.toISOString().slice(0, 10);
+          const endDayStr = endKst.toISOString().slice(0, 10);
+
+          const schStTime = startDayStr !== nowDayStr
+            ? "0000"
+            : startKst.toISOString().slice(11, 16).replace(":", "");
+
+          const schEdTime = endDayStr !== nowDayStr
+            ? "2359"
+            : endKst.toISOString().slice(11, 16).replace(":", "");
+
+          console.log(`Querying KST window: ${schStTime} ~ ${schEdTime} on ${ymd}`);
+
           function makeUrl(lineType, ioType) {
             const params = new URLSearchParams({
               schLineType: lineType,
               schIOType: ioType,
               schAirCode: "GMP",
-              schStTime: "0000",
-              schEdTime: "2359",
+              schStTime,
+              schEdTime,
               numOfRows: "100",
               pageNo: "1",
               type: "json"
@@ -77,6 +98,7 @@ jobs:
                     etd,
                     airline: item.airline || item.airlineKorean || item.airlineEnglish || "",
                     flightId: item.flightid || item.airFln || "",
+                    aircraft: item.aircraft || item.aircraftType || item.acType || item.model || "",
                     origin: item.depAirport || item.depAirportEng || "",
                     dest: item.arrAirport || item.arrAirportEng || "",
                     gate: item.gate || "",
@@ -116,19 +138,17 @@ jobs:
             departures.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
             arrivals.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 
-            const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-            const ymd = nowKst.toISOString().slice(0, 10).replace(/-/g, "");
-
             const output = {
               updatedAt: new Date().toISOString(),
               schDate: ymd,
+              window: `${schStTime}~${schEdTime}`,
               departures,
               arrivals
             };
 
             fs.writeFileSync("flights-raw.txt", JSON.stringify(rawDump, null, 2), "utf8");
             fs.writeFileSync("flights.json", JSON.stringify(output, null, 2), "utf8");
-            console.log(`Saved flights.json: departures=${departures.length}, arrivals=${arrivals.length}`);
+            console.log(`Saved flights.json (${schStTime}~${schEdTime}): departures=${departures.length}, arrivals=${arrivals.length}`);
           })();
           '
 
