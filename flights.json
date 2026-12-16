@@ -1,48 +1,34 @@
 {
-  "updatedAt": "2026-12-16T08:05:26.926Z",
+  "updatedAt": "2026-12-16T08:12:32.463Z",
   "schDate": "20261216",
   "departures": [
     {
       "direction": "departure",
       "type": "국내",
-      "time": "1605",
-      "std": "1605",
-      "etd": "1605",
-      "airline": "제주항공",
-      "flightId": "7C131",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "마감예정"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1615",
+      "time": "1707",
       "std": "1615",
-      "etd": "1615",
+      "etd": "1707",
       "airline": "대한항공",
       "flightId": "KE5127",
       "aircraft": "",
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "지연"
+      "remark": "출발"
     },
     {
       "direction": "departure",
       "type": "국내",
-      "time": "1615",
+      "time": "1707",
       "std": "1615",
-      "etd": "1615",
+      "etd": "1707",
       "airline": "진에어",
       "flightId": "LJ6285",
       "aircraft": "",
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "지연"
+      "remark": "출발"
     },
     {
       "direction": "departure",
@@ -201,16 +187,16 @@
     {
       "direction": "departure",
       "type": "국제",
-      "time": "1700",
+      "time": "1709",
       "std": "1700",
-      "etd": "1700",
+      "etd": "1709",
       "airline": "피치항공",
       "flightId": "MM740",
       "aircraft": "",
       "origin": "서울/김포",
       "dest": "오사카/간사이",
       "gate": "",
-      "remark": "마감예정"
+      "remark": "출발"
     },
     {
       "direction": "departure",
@@ -280,7 +266,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승장 입장"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -326,20 +312,6 @@
     }
   ],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "1602",
-      "std": "1610",
-      "etd": "1602",
-      "airline": "피치항공",
-      "flightId": "MM739",
-      "aircraft": "",
-      "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
@@ -544,6 +516,76 @@
       "etd": "1750",
       "airline": "대한항공",
       "flightId": "KE1244",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1755",
+      "std": "1755",
+      "etd": "1755",
+      "airline": "이스타항공",
+      "flightId": "ZE284",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1755",
+      "std": "1755",
+      "etd": "1755",
+      "airline": "대한항공",
+      "flightId": "KE1826",
+      "aircraft": "",
+      "origin": "부산/김해",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1755",
+      "std": "1755",
+      "etd": "1755",
+      "airline": "네덜란드항공",
+      "flightId": "KL9843",
+      "aircraft": "",
+      "origin": "부산/김해",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국제",
+      "time": "1755",
+      "std": "1755",
+      "etd": "1755",
+      "airline": "트리니티항공",
+      "flightId": "TW652",
+      "aircraft": "",
+      "origin": "가오슝",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1755",
+      "std": "1755",
+      "etd": "1755",
+      "airline": "아시아나항공",
+      "flightId": "OZ8966",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
