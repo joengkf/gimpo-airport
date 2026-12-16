@@ -122,9 +122,9 @@
     const STALE_MS = 30 * 60 * 1000;
     const RANGE_MIN = 10; // 도착편: 지금 시각 전후 몇 분까지 보여줄지
     // 출발편은 게이트를 떠난 뒤 택시·이륙하므로 지난 편을 더 오래 보여준다
-    const DEP_PAST_MIN = 25;  // 출발 시각이 이만큼 지난 편까지
-    const DEP_AHEAD_MIN = 5;  // 출발 시각이 이만큼 남은 편부터
-    const DEP_FOCUS_MIN = 10; // 4편이 넘으면 출발 시각이 이만큼 지난 편 위주
+    const DEP_PAST_MIN = 5;   // 출발 시각이 이만큼 지난 편까지
+    const DEP_AHEAD_MIN = 20;  // 출발 시각이 이만큼 남은 편부터
+    const DEP_FOCUS_MIN = -5; // 4편이 넘으면 5분 뒤 출발 편에 가까운 순서
     const POLL_INTERVAL_MS = 10000;
 
     let lastPayload = null;
