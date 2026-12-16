@@ -87,8 +87,8 @@
       color: #fde047;
       font-weight: 700;
     }
-    .aircraft-type {
-      color: #cbd5e1;
+    .remark {
+      color: #fca5a5;
       font-weight: 600;
     }
     .hud-clock {
@@ -115,7 +115,9 @@
 
   <script>
     const FLIGHTS_URL = "./flights.json";
-    const MODE_SWITCH_MS = 6000;
+    const MODE_SWITCH_MS = 8000;
+    const MAX_ITEMS = 4;
+    const STALE_MS = 30 * 60 * 1000;
     const POLL_INTERVAL_MS = 10000;
 
     let lastPayload = null;
@@ -149,25 +151,42 @@
         ? (lastPayload.departures || [])
         : (lastPayload.arrivals || []);
 
-      const items = list.slice(0, 3);
-      if (items.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">표시할 김포공항 스케줄이 없습니다.</span>`;
+      // 오늘 자료가 아니거나 30분 넘게 갱신이 안 되면 옛 정보를 내보내지 않는다
+      const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      const today = kst.toISOString().slice(0, 10).replace(/-/g, "");
+      const age = Date.now() - Date.parse(lastPayload.updatedAt);
+      if (lastPayload.schDate !== today || !(age < STALE_MS)) {
+        ticker.innerHTML = `<span class="flight-item">운항 정보를 갱신하는 중입니다.</span>`;
         return;
       }
 
-      ticker.innerHTML = items.map((item) => {
-        const t = item.time || item.etd || item.std || "";
-        const route = `${item.origin || ""}-${item.dest || ""}`;
-        return `
+      const nowMin = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+      const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
+      const done = isDep ? "출발" : "도착";
+      const items = list
+        .filter((f) => f.remark !== done && f.time && toMin(f.time) >= nowMin - 10)
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .slice(0, MAX_ITEMS);
+
+      if (items.length === 0) {
+        ticker.innerHTML = `<span class="flight-item">예정된 ${done}편이 없습니다.</span>`;
+        return;
+      }
+
+      ticker.innerHTML = items.map((item) => `
           <span class="flight-item">
-            <span class="flight-no">${item.flightId || ""}</span>
-            ${item.aircraft ? `<span class="aircraft-type">${item.aircraft}</span>` : ""}
-            <span>${item.airline || ""}</span>
-            <span>${route}</span>
-            <span>${formatHhmm(t)}</span>
+            <span>${formatHhmm(item.time)}</span>
+            <span class="flight-no">${esc(item.flightId)}</span>
+            <span>${esc(item.airline)}</span>
+            <span>${esc(isDep ? item.dest : item.origin)}${isDep ? "행" : "발"}</span>
+            ${item.remark ? `<span class="remark">${esc(item.remark)}</span>` : ""}
           </span>
-        `;
-      }).join("");
+        `).join("");
+    }
+
+    function esc(v) {
+      return String(v || "").replace(/[&<>"]/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     }
 
     async function loadFlights() {
