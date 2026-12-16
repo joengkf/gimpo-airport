@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GMP 김포공항 스케줄 HUD</title>
+  <title>ICN 인천공항 스케줄 HUD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -137,7 +137,7 @@
   <div id="hud-bar">
     <div class="hud-left">
       <span class="live-badge">LIVE</span>
-      <span class="airport-title">GMP 김포공항</span>
+      <span class="airport-title">ICN 인천공항</span>
       <span id="mode-badge" class="mode-badge">ARRIVAL</span>
     </div>
     <div class="ticker-wrap">
@@ -152,19 +152,37 @@
     const FLIGHTS_URL = "./flights.json";
     const MODE_SWITCH_MS = 20000;
     const RANGE_MIN = 45;
-    const MAX_ITEMS = 8;
+    const MAX_ITEMS = 12;
     const STALE_MS = 180 * 60 * 1000; // 3시간까지 기존 데이터 유지
 
+    // "ICAO" (3자리: KAL 034) | "IATA" (2자리: KE 034) | "AS_IS"
     const FLIGHT_CODE_MODE = "ICAO";
 
     const AIRLINE_MASTER = [
       ["KE", "KAL", "대한항공"], ["OZ", "AAR", "아시아나항공"], ["7C", "JJA", "제주항공"],
       ["LJ", "JIN", "진에어"], ["TW", "TWB", "티웨이항공"], ["BX", "ABL", "에어부산"],
       ["RS", "ASV", "에어서울"], ["ZE", "ESR", "이스타항공"], ["YP", "APZ", "에어프레미아"],
-      ["WE", "PTA", "파라타항공"],
+      ["4V", "KZR", "에어인천"], ["WE", "PTA", "파라타항공"],
       ["JL", "JAL", "일본항공"], ["NH", "ANA", "전일본공수"], ["MM", "APJ", "피치항공"],
+      ["NQ", "AJX", "에어재팬"], ["GK", "JJP", "젯스타재팬"], ["7G", "SFJ", "스타플라이어"],
+      ["ZG", "TZP", "집에어"],
       ["CA", "CCA", "중국국제항공"], ["MU", "CES", "중국동방항공"], ["CZ", "CSN", "중국남방항공"],
-      ["FM", "CSH", "상하이항공"], ["CI", "CAL", "중화항공"], ["BR", "EVA", "에바항공"]
+      ["FM", "CSH", "상하이항공"], ["MF", "CXA", "샤먼항공"], ["9C", "CQH", "춘추항공"],
+      ["HU", "CHH", "하이난항공"], ["ZH", "CSZ", "심천항공"], ["CX", "CPA", "캐세이퍼시픽"],
+      ["UO", "HKE", "홍콩익스프레스"], ["HX", "CRK", "홍콩항공"], ["NX", "AMU", "에어마카오"],
+      ["CI", "CAL", "중화항공"], ["BR", "EVA", "에바항공"], ["IT", "TTW", "타이거에어대만"],
+      ["SQ", "SIA", "싱가포르항공"], ["TR", "TGW", "스쿠트항공"], ["TG", "THA", "타이항공"],
+      ["VJ", "VJC", "비엣젯항공"], ["VN", "HVN", "베트남항공"], ["PR", "PAL", "필리핀항공"],
+      ["5J", "CEB", "세부퍼시픽"], ["Z2", "APG", "필리핀에어아시아"], ["MH", "MAS", "말레이시아항공"],
+      ["AK", "AXM", "에어아시아"], ["D7", "XAX", "에어아시아엑스"], ["GA", "GIA", "가루다인도네시아"],
+      ["AI", "AIC", "에어인디아"], ["HY", "UZB", "우즈베키스탄항공"], ["KC", "KZR", "에어아스타나"],
+      ["M0", "MNG", "에어로 몽골리아"],
+      ["DL", "DAL", "델타항공"], ["UA", "UAL", "유나이티드항공"], ["AA", "AAL", "아메리칸항공"],
+      ["HA", "HAL", "하와이안항공"], ["AC", "ACA", "에어캐나다"], ["LH", "DLH", "루프트한자"],
+      ["AF", "AFR", "에어프랑스"], ["KL", "KLM", "KLM네덜란드항공"], ["BA", "BAW", "영국항공"],
+      ["AY", "FIN", "핀에어"], ["LO", "LOT", "LOT폴란드항공"], ["TK", "THY", "터키항공"],
+      ["EK", "UAE", "에미레이트항공"], ["QR", "QTR", "카타르항공"], ["EY", "ETD", "에티하드항공"],
+      ["ET", "ETH", "에티오피아항공"], ["QF", "QFA", "콴타스항공"]
     ];
 
     const ICAO_TO_IATA = {};
@@ -210,6 +228,18 @@
     let lastPayload = null;
     let lastRenderKey = "";
 
+    function getSeoulDateStr(nowMs = Date.now()) {
+      const parts = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date(nowMs));
+      const map = {};
+      for (const p of parts) map[p.type] = p.value;
+      return `${map.year || "2026"}${String(map.month || "01").padStart(2, "0")}${String(map.day || "01").padStart(2, "0")}`;
+    }
+
     function updateClock() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat("ko-KR", {
@@ -228,14 +258,37 @@
       document.getElementById("hud-clock").textContent = `${h}:${m}:${s} KST`;
     }
 
+    function normalizeHhmm(t) {
+      const digits = String(t || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.padStart(4, "0").slice(-4);
+    }
+
     function formatHhmm(t) {
-      const s = String(t || "").padStart(4, "0");
+      const s = normalizeHhmm(t);
+      if (s.length !== 4) return "--:--";
       return `${s.slice(0, 2)}:${s.slice(2, 4)}`;
     }
 
-    function toMs(dt) {
-      const s = String(dt || "");
-      return Date.parse(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:00+09:00`);
+    function toMs(flight) {
+      const dtDigits = String(flight?.dt || "").replace(/\D/g, "");
+      if (dtDigits.length >= 12) {
+        const ms = Date.parse(
+          `${dtDigits.slice(0, 4)}-${dtDigits.slice(4, 6)}-${dtDigits.slice(6, 8)}T${dtDigits.slice(8, 10)}:${dtDigits.slice(10, 12)}:00+09:00`
+        );
+        if (!Number.isNaN(ms)) return ms;
+      }
+
+      const hhmm = normalizeHhmm(flight?.time);
+      if (hhmm.length === 4) {
+        const ymd = (dtDigits.length >= 8 ? dtDigits.slice(0, 8) : getSeoulDateStr());
+        const ms = Date.parse(
+          `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}T${hhmm.slice(0, 2)}:${hhmm.slice(2, 4)}:00+09:00`
+        );
+        if (!Number.isNaN(ms)) return ms;
+      }
+
+      return NaN;
     }
 
     function esc(v) {
@@ -254,37 +307,54 @@
       badge.classList.toggle("dep", isDep);
 
       const now = Date.now();
-      const age = now - Date.parse(lastPayload.updatedAt);
+      const updatedMs = Date.parse(lastPayload.updatedAt || "");
+      const hasValidUpdatedAt = !Number.isNaN(updatedMs);
+      const age = hasValidUpdatedAt ? (now - updatedMs) : 0;
 
-      if (!(age < STALE_MS)) {
+      if (hasValidUpdatedAt && !(age < STALE_MS)) {
         ticker.classList.remove("scrolling");
         ticker.innerHTML = `<span class="flight-item">운항 정보를 갱신하는 중입니다.</span>`;
         lastRenderKey = "STALE";
         return;
       }
 
-      const list = (isDep ? lastPayload.departures : lastPayload.arrivals) || [];
-      const gap = (f) => Math.abs(toMs(f.dt) - now);
-
-      const nearest = list
-        .filter((f) => gap(f) <= RANGE_MIN * 60 * 1000)
-        .sort((a, b) => gap(a) - gap(b))
-        .slice(0, MAX_ITEMS)
-        .sort((a, b) => String(a.dt).localeCompare(String(b.dt)));
-
-      if (nearest.length === 0) {
+      const rawList = (isDep ? lastPayload.departures : lastPayload.arrivals) || [];
+      if (!Array.isArray(rawList) || rawList.length === 0) {
         ticker.classList.remove("scrolling");
-        ticker.innerHTML = `<span class="flight-item">현재 시간대(${RANGE_MIN}분 전후) ${isDep ? "출발" : "도착"} 예정 항공편이 없습니다.</span>`;
-        lastRenderKey = `EMPTY_${currentMode}`;
+        ticker.innerHTML = `<span class="flight-item">표시할 ${isDep ? "출발" : "도착"} 데이터가 없습니다.</span>`;
+        lastRenderKey = `NO_DATA_${currentMode}`;
         return;
       }
 
-      const renderKey = `${currentMode}_${nearest.map((f) => `${f.dt}_${f.flightId}_${f.remark}`).join("|")}`;
+      const validList = rawList.filter((f) => !Number.isNaN(toMs(f)));
+      const sourceList = validList.length > 0 ? validList : rawList;
+
+      const gap = (f) => {
+        const ms = toMs(f);
+        return Number.isNaN(ms) ? Number.MAX_SAFE_INTEGER : Math.abs(ms - now);
+      };
+
+      let nearest = sourceList
+        .filter((f) => gap(f) <= RANGE_MIN * 60 * 1000)
+        .sort((a, b) => gap(a) - gap(b))
+        .slice(0, MAX_ITEMS);
+
+      if (nearest.length === 0) {
+        nearest = [...sourceList]
+          .sort((a, b) => gap(a) - gap(b))
+          .slice(0, MAX_ITEMS);
+      }
+
+      nearest.sort((a, b) => normalizeHhmm(a.time).localeCompare(normalizeHhmm(b.time)));
+
+      const renderKey = `${currentMode}_${nearest.map((f) => `${f.time}_${f.flightId}_${f.remark}`).join("|")}`;
       if (renderKey === lastRenderKey) return;
       lastRenderKey = renderKey;
 
       const itemsHtml = nearest.map((f) => {
-        const route = isDep ? `김포 → ${esc(f.dest)}` : `${esc(f.origin)} → 김포`;
+        const originText = f.origin || "출발지";
+        const destText = f.dest || "목적지";
+        const route = isDep ? `인천 → ${esc(destText)}` : `${esc(originText)} → 인천`;
         const remarkHtml = f.remark ? `<span class="f-remark">${esc(f.remark)}</span>` : "";
         const displayCode = formatFlightCode(f.flightId);
         const displayAirline = resolveAirlineName(f.flightId, f.airline);
@@ -301,7 +371,7 @@
 
       ticker.classList.remove("scrolling");
       ticker.innerHTML = itemsHtml + itemsHtml;
-      const durationSec = Math.max(22, nearest.length * 6);
+      const durationSec = Math.max(24, nearest.length * 6);
       ticker.style.setProperty("--duration", `${durationSec}s`);
       void ticker.offsetWidth;
       ticker.classList.add("scrolling");
