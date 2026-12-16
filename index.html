@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GMP 김포공항 스케줄 HUD</title>
+  <title>GMP 김포공항 스케줄 HUD (ADSB.LOL 실시간 연동)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -109,23 +109,56 @@
       <span id="hud-mode" class="mode-badge">DEPARTURE</span>
     </div>
     <div id="flight-ticker" class="flight-ticker">
-      <span class="flight-item">김포공항 스케줄(flights.json) 불러오는 중...</span>
+      <span class="flight-item">실시간 ADS-B 데이터 불러오는 중...</span>
     </div>
     <div id="hud-clock" class="hud-clock">--:--:-- KST</div>
   </div>
 
   <script>
+    // =========================================================================
+    // 데이터 소스 설정
+    // - DATA_SOURCE: "ADSB_LOL" (키 발급 전 무료 실시간 연동) | "LOCAL_JSON" (기존 ./flights.json)
+    // =========================================================================
+    const DATA_SOURCE = "ADSB_LOL";
     const FLIGHTS_URL = "./flights.json";
+
+    // 김포공항(RKSS) 기준 좌표 및 반경
+    const AIRPORT_LAT = 37.5583;
+    const AIRPORT_LON = 126.7906;
+    const RADIUS_NM = 25;
+    const MAX_ALT_FT = 12000;
+    const ADSB_LOL_URL = `https://api.adsb.lol/v2/lat/${AIRPORT_LAT}/lon/${AIRPORT_LON}/dist/${RADIUS_NM}`;
+
     const MODE_SWITCH_MS = 8000;
     const SLIDE_MS = 700; // 슬라이드 속도 (클수록 천천히)
     const MAX_ITEMS = 4;
     const STALE_MS = 30 * 60 * 1000;
     const RANGE_MIN = 10; // 도착편: 지금 시각 전후 몇 분까지 보여줄지
-    // 출발편은 게이트를 떠난 뒤 택시·이륙하므로 지난 편을 더 오래 보여준다
-    const DEP_PAST_MIN = 5;   // 출발 시각이 이만큼 지난 편까지
-    const DEP_AHEAD_MIN = 20;  // 출발 시각이 이만큼 남은 편부터
-    const DEP_FOCUS_MIN = -5; // 4편이 넘으면 5분 뒤 출발 편에 가까운 순서
+    const DEP_PAST_MIN = 5;
+    const DEP_AHEAD_MIN = 20;
+    const DEP_FOCUS_MIN = -5;
     const POLL_INTERVAL_MS = 10000;
+
+    // 주요 항공사 ICAO 접두사 -> 한글명 매핑
+    const AIRLINE_MAP = {
+      KAL: "대한항공",
+      AAR: "아시아나항공",
+      JJA: "제주항공",
+      TWB: "티웨이항공",
+      JIN: "진에어",
+      ABL: "에어부산",
+      ASV: "에어서울",
+      EOK: "이스타항공",
+      FGW: "플라이강원",
+      APZ: "에어프레미아",
+      ANA: "전일본공수(ANA)",
+      JAL: "일본항공(JAL)",
+      EVA: "에바항공",
+      CAL: "중화항공",
+      CSN: "중국남방항공",
+      CES: "중국동방항공",
+      CCA: "중국국제항공"
+    };
 
     let lastPayload = null;
     let currentKind = "DEPARTURE";
@@ -144,6 +177,69 @@
       return `${s.slice(0, 2)}:${s.slice(2, 4)}`;
     }
 
+    function getKstNowParts() {
+      const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      const today = kst.toISOString().slice(0, 10).replace(/-/g, "");
+      const hh = String(kst.getUTCHours()).padStart(2, "0");
+      const mm = String(kst.getUTCMinutes()).padStart(2, "0");
+      return {
+        today,
+        hhmm: `${hh}${mm}`,
+        nowMin: kst.getUTCHours() * 60 + kst.getUTCMinutes()
+      };
+    }
+
+    function resolveAirline(callsign) {
+      const prefix = (callsign || "").trim().slice(0, 3).toUpperCase();
+      return AIRLINE_MAP[prefix] || prefix || "항공사";
+    }
+
+    // adsb.lol 응답을 기존 renderHud가 쓰는 구조로 변환
+    function convertAdsbToPayload(adsbJson) {
+      const { today, hhmm } = getKstNowParts();
+      const list = Array.isArray(adsbJson.ac) ? adsbJson.ac : [];
+      const departures = [];
+      const arrivals = [];
+
+      for (const ac of list) {
+        const callsign = String(ac.flight || "").trim();
+        if (!callsign) continue;
+
+        const isGround = ac.alt_baro === "ground";
+        const alt = isGround ? 0 : Number(ac.alt_baro);
+        if (!isGround && (!Number.isFinite(alt) || alt > MAX_ALT_FT)) continue;
+
+        const vRate = Number(ac.baro_rate ?? ac.geom_rate ?? 0);
+        const gs = Number(ac.gs ?? 0);
+        const altLabel = isGround ? "GND" : `${Math.round(alt).toLocaleString()}ft`;
+        const spdLabel = gs > 0 ? `${Math.round(gs)}kt` : "";
+        const remark = [altLabel, spdLabel].filter(Boolean).join(" · ");
+
+        const item = {
+          time: hhmm,
+          flightId: callsign,
+          airline: resolveAirline(callsign),
+          dest: "상공",
+          origin: "접근",
+          remark
+        };
+
+        // 상승 중이거나 지상에서 이륙 활주/택시 중이면 DEPARTURE, 하강 중이면 ARRIVAL로 분류
+        if (vRate > 250 || (isGround && gs > 35)) {
+          departures.push(item);
+        } else if (vRate < -200 || (!isGround && alt <= 6000 && vRate <= 100)) {
+          arrivals.push(item);
+        }
+      }
+
+      return {
+        schDate: today,
+        updatedAt: new Date().toISOString(),
+        departures,
+        arrivals
+      };
+    }
+
     function renderHud() {
       if (!lastPayload) return;
 
@@ -158,44 +254,51 @@
         ? (lastPayload.departures || [])
         : (lastPayload.arrivals || []);
 
-      // 오늘 자료가 아니거나 30분 넘게 갱신이 안 되면 옛 정보를 내보내지 않는다
-      const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-      const today = kst.toISOString().slice(0, 10).replace(/-/g, "");
+      const { today, nowMin } = getKstNowParts();
       const age = Date.now() - Date.parse(lastPayload.updatedAt);
       if (lastPayload.schDate !== today || !(age < STALE_MS)) {
         ticker.innerHTML = `<span class="flight-item">운항 정보를 갱신하는 중입니다.</span>`;
         return;
       }
 
-      const nowMin = kst.getUTCHours() * 60 + kst.getUTCMinutes();
-      const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
-      const done = isDep ? "출발" : "도착";
-      // 지금 기준 몇 분 차이인지 (음수면 지난 시각)
-      const diff = (f) => toMin(f.time) - nowMin;
-      const gap = (f) => Math.abs(diff(f) + (isDep ? DEP_FOCUS_MIN : 0));
-      const items = list
-        .filter((f) => f.time && (isDep
-          ? diff(f) >= -DEP_PAST_MIN && diff(f) <= DEP_AHEAD_MIN && !String(f.remark).includes("결항")
-          : Math.abs(diff(f)) <= RANGE_MIN))
-        // 4편이 넘으면 지금 시각에 가까운 편부터 고른 뒤 시간순으로 표시
-        .sort((a, b) => gap(a) - gap(b))
-        .slice(0, MAX_ITEMS)
-        .sort((a, b) => a.time.localeCompare(b.time));
+      let items;
+      if (DATA_SOURCE === "ADSB_LOL") {
+        // 실시간 ADS-B 수신기는 현재 시각 기준 활성 항공기를 바로 표시
+        items = list.slice(0, MAX_ITEMS);
+      } else {
+        const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
+        const diff = (f) => toMin(f.time) - nowMin;
+        const gap = (f) => Math.abs(diff(f) + (isDep ? DEP_FOCUS_MIN : 0));
+        items = list
+          .filter((f) => f.time && (isDep
+            ? diff(f) >= -DEP_PAST_MIN && diff(f) <= DEP_AHEAD_MIN && !String(f.remark).includes("결항")
+            : Math.abs(diff(f)) <= RANGE_MIN))
+          .sort((a, b) => gap(a) - gap(b))
+          .slice(0, MAX_ITEMS)
+          .sort((a, b) => a.time.localeCompare(b.time));
+      }
 
+      const done = isDep ? "출발" : "도착";
       if (items.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">${isDep ? "지금 시간대" : "전후 " + RANGE_MIN + "분 안"}에 ${done}편이 없습니다.</span>`;
+        ticker.innerHTML = `<span class="flight-item">${DATA_SOURCE === "ADSB_LOL" ? `현재 주변에 ${done} 신호가 없습니다.` : (isDep ? "지금 시간대" : "전후 " + RANGE_MIN + "분 안") + "에 " + done + "편이 없습니다."}</span>`;
         return;
       }
 
-      ticker.innerHTML = items.map((item) => `
+      ticker.innerHTML = items.map((item) => {
+        const routeText = DATA_SOURCE === "ADSB_LOL"
+          ? (isDep ? "상승/출발" : "강하/접근")
+          : `${esc(isDep ? item.dest : item.origin)}${isDep ? "행" : "발"}`;
+
+        return `
           <span class="flight-item">
             <span>${formatHhmm(item.time)}</span>
             <span class="flight-no">${esc(item.flightId)}</span>
             <span>${esc(item.airline)}</span>
-            <span>${esc(isDep ? item.dest : item.origin)}${isDep ? "행" : "발"}</span>
+            <span>${routeText}</span>
             ${item.remark ? `<span class="remark">${esc(item.remark)}</span>` : ""}
           </span>
-        `).join("");
+        `;
+      }).join("");
     }
 
     function esc(v) {
@@ -205,14 +308,22 @@
 
     async function loadFlights() {
       try {
-        const res = await fetch(`${FLIGHTS_URL}?_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        lastPayload = await res.json();
+        if (DATA_SOURCE === "ADSB_LOL") {
+          const res = await fetch(`${ADSB_LOL_URL}?_=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const raw = await res.json();
+          lastPayload = convertAdsbToPayload(raw);
+        } else {
+          const res = await fetch(`${FLIGHTS_URL}?_=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          lastPayload = await res.json();
+        }
         renderHud();
       } catch (err) {
         if (!lastPayload) {
+          const targetName = DATA_SOURCE === "ADSB_LOL" ? "adsb.lol API" : "flights.json";
           document.getElementById("flight-ticker").innerHTML =
-            `<span class="flight-item">flights.json 연결 확인 중 (${err.message})</span>`;
+            `<span class="flight-item">${targetName} 연결 확인 중 (${err.message})</span>`;
         }
       }
     }
@@ -221,12 +332,12 @@
     setInterval(updateClock, 1000);
     loadFlights();
     setInterval(loadFlights, POLL_INTERVAL_MS);
+
     // 현재 화면이 아래로 빠지는 동시에 다음 화면이 위에서 따라 내려온다
     function switchMode() {
       const bar = document.getElementById("gimpo-hud-bar");
       const parts = [document.getElementById("hud-mode"), document.getElementById("flight-ticker")];
 
-      // 바꾸기 전 화면의 복사본을 같은 자리에 겹쳐 둔다
       const barBox = bar.getBoundingClientRect();
       const ghosts = parts.map((el) => {
         const box = el.getBoundingClientRect();
@@ -247,7 +358,6 @@
       renderHud();
       ghosts.forEach((ghost) => bar.appendChild(ghost));
 
-      // 두 화면이 SHIFT 간격을 두고 함께 움직인다 (옛 화면은 흐려지고 새 화면은 또렷해짐)
       const SHIFT = 32;
       const options = { duration: SLIDE_MS, easing: "ease-in-out" };
       const move = (el, from, to, fromOpacity, toOpacity) => el.animate([
@@ -256,7 +366,6 @@
       ], options);
       parts.forEach((el) => move(el, -SHIFT, 0, 0, 1));
       ghosts.forEach((ghost) => {
-        // 끝난 뒤 복사본이 다시 보이지 않도록 고정한 후 삭제
         ghost.style.opacity = "0";
         move(ghost, 0, SHIFT, 1, 0).onfinish = () => ghost.remove();
       });
