@@ -169,11 +169,11 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
 
-    // KST 시계 기준 표시 범위 (기준 KST 시각으로부터 전 10분 ~ 후 10분)
-    const DISPLAY_BEFORE_MIN = 10;
-    const DISPLAY_AFTER_MIN = 10;
+    // KST 시계 기준 표시 범위 (지연 착륙편 포함을 위해 전 20분 ~ 후 20분)
+    const DISPLAY_BEFORE_MIN = 20;
+    const DISPLAY_AFTER_MIN = 20;
 
-    // 특정 KST 시각을 고정해 테스트할 때만 "22:45" 형태로 입력 (평소엔 "" 유지)
+    // 특정 KST 시각을 고정해 테스트할 때만 "22:51" 형태로 입력 (평소엔 "" 유지)
     const FIXED_KST_TIME = "";
 
     const DEP_HOLD_MS = 8000;      // DEPARTURE 정지 시간: 8초
@@ -184,7 +184,7 @@
     const MAX_ARR_ITEMS = 4;
     const STALE_MS = 180 * 60 * 1000; // 3시간까지 기존 데이터 유지
 
-    // "ICAO" (3자리: JNA 901) | "IATA" (2자리: LJ 901) | "AS_IS"
+    // "ICAO" (3자리: TWB 737) | "IATA" (2자리: TW 737) | "AS_IS"
     const FLIGHT_CODE_MODE = "ICAO";
 
     const AIRLINE_MASTER = [
@@ -311,15 +311,18 @@
       return String(r || "").replace(/\s+/g, "");
     }
 
-    // 출발: "출발"만 / 도착: remark 빈칸("") 또는 "착륙"
+    // 김포 출발: "출발"만
     function filterDeparturesStrict(list) {
       return (list || []).filter((f) => cleanRemark(f?.remark) === "출발");
     }
 
-    function filterArrivalsBlankOrLanding(list) {
+    // 김포 도착: 빈칸(""), "착륙", "접근", "예정", "지연" 포함 ("도착", "결항", "회항" 제외)
+    function filterArrivalsForGimpo(list) {
       return (list || []).filter((f) => {
         const r = cleanRemark(f?.remark);
-        return r === "" || r === "착륙";
+        if (!r) return true;
+        if (r === "도착" || r === "결항" || r === "회항") return false;
+        return true;
       });
     }
 
@@ -404,7 +407,7 @@
         );
       }
       return selectKstWindowFlights(
-        filterArrivalsBlankOrLanding(lastPayload.arrivals),
+        filterArrivalsForGimpo(lastPayload.arrivals),
         baseMin,
         MAX_ARR_ITEMS
       );
@@ -441,14 +444,36 @@
         return;
       }
 
+      const depFlights = getFlightsForMode("DEPARTURE");
+      const arrFlights = getFlightsForMode("ARRIVAL");
+
+      // 한쪽만 항공편이 있을 때는 0건인 쪽으로 넘어가지 않고 있는 쪽만 유지
+      if (depFlights.length === 0 && arrFlights.length > 0) {
+        if (activeMode !== "ARRIVAL") {
+          activeMode = "ARRIVAL";
+          setStaticLine(renderGroupContent("ARRIVAL", arrFlights));
+        }
+        scheduleHold();
+        return;
+      }
+      if (arrFlights.length === 0 && depFlights.length > 0) {
+        if (activeMode !== "DEPARTURE") {
+          activeMode = "DEPARTURE";
+          setStaticLine(renderGroupContent("DEPARTURE", depFlights));
+        }
+        scheduleHold();
+        return;
+      }
+
       isTransitioning = true;
       const nextMode = activeMode === "DEPARTURE" ? "ARRIVAL" : "DEPARTURE";
+      const nextFlights = nextMode === "DEPARTURE" ? depFlights : arrFlights;
       const viewport = document.getElementById("stage-viewport");
       const currentLine = document.getElementById("stage-line");
 
       const incomingLine = document.createElement("div");
       incomingLine.className = "stage-line no-anim from-top";
-      incomingLine.innerHTML = renderGroupContent(nextMode, getFlightsForMode(nextMode));
+      incomingLine.innerHTML = renderGroupContent(nextMode, nextFlights);
       viewport.appendChild(incomingLine);
       void incomingLine.offsetWidth;
 
@@ -472,7 +497,18 @@
         setStaticLine(`<span class="flight-item">운항 정보를 갱신하는 중입니다.</span>`);
         return;
       }
-      setStaticLine(renderGroupContent(activeMode, getFlightsForMode(activeMode)));
+
+      const depFlights = getFlightsForMode("DEPARTURE");
+      const arrFlights = getFlightsForMode("ARRIVAL");
+
+      if (activeMode === "DEPARTURE" && depFlights.length === 0 && arrFlights.length > 0) {
+        activeMode = "ARRIVAL";
+      } else if (activeMode === "ARRIVAL" && arrFlights.length === 0 && depFlights.length > 0) {
+        activeMode = "DEPARTURE";
+      }
+
+      const currentFlights = activeMode === "DEPARTURE" ? depFlights : arrFlights;
+      setStaticLine(renderGroupContent(activeMode, currentFlights));
     }
 
     async function loadFlights() {
