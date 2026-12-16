@@ -34,7 +34,6 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-right: 14px;
       flex-shrink: 0;
     }
     .live-badge {
@@ -44,13 +43,11 @@
       font-size: 14px;
       padding: 3px 8px;
       border-radius: 4px;
-      letter-spacing: 0.5px;
     }
     .airport-title {
       font-weight: 700;
       font-size: 17px;
       color: #7dd3fc;
-      margin-right: 10px;
     }
     .mode-badge {
       background: #0284c7;
@@ -61,7 +58,6 @@
       border-radius: 4px;
       min-width: 108px;
       text-align: center;
-      flex-shrink: 0;
     }
     .mode-badge.arr-mode {
       background: #1d4ed8;
@@ -120,36 +116,18 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
     const MODE_SWITCH_MS = 6000;
-    const POLL_INTERVAL_MS = 5000;
+    const POLL_INTERVAL_MS = 10000;
 
     let lastPayload = null;
     let currentKind = "DEPARTURE";
 
-    function getNowKstParts() {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat("ko-KR", {
-        timeZone: "Asia/Seoul",
-        hour12: false,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      }).formatToParts(now);
-
-      const map = {};
-      for (const p of parts) map[p.type] = p.value;
-
-      const hh = Number(map.hour || 0);
-      const mm = Number(map.minute || 0);
-      const ss = map.second || "00";
-      return {
-        hhmm: String(hh).padStart(2, "0") + String(mm).padStart(2, "0"),
-        clockText: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${ss} KST`
-      };
-    }
-
     function updateClock() {
-      const { clockText } = getNowKstParts();
-      document.getElementById("hud-clock").textContent = clockText;
+      const now = new Date();
+      const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+      const hh = String(kst.getUTCHours()).padStart(2, "0");
+      const mm = String(kst.getUTCMinutes()).padStart(2, "0");
+      const ss = String(kst.getUTCSeconds()).padStart(2, "0");
+      document.getElementById("hud-clock").textContent = `${hh}:${mm}:${ss} KST`;
     }
 
     function formatHhmm(t) {
@@ -157,109 +135,36 @@
       return `${s.slice(0, 2)}:${s.slice(2, 4)}`;
     }
 
-    function pickAircraftType(item) {
-      const candidates = [
-        item.aircraft,
-        item.aircraftType,
-        item.acType,
-        item.equipment,
-        item.model,
-        item.fleet
-      ];
-      for (const c of candidates) {
-        if (c !== undefined && c !== null && String(c).trim() !== "") {
-          return String(c).trim();
-        }
-      }
-      return "";
-    }
-
-    function dedupeFlights(list, fallbackKind) {
-      if (!Array.isArray(list)) return [];
-      const seen = new Set();
-      const result = [];
-
-      for (const item of list) {
-        const t = String(item.time || item.etd || item.std || "0000").padStart(4, "0");
-        const flightId = String(item.flightId || "").trim();
-        const origin = String(item.origin || "").trim();
-        const dest = String(item.dest || "").trim();
-        const key = `${t}|${flightId}|${origin}|${dest}`;
-
-        if (seen.has(key)) continue;
-        seen.add(key);
-
-        let kind = fallbackKind;
-        if (origin.includes("김포") && !dest.includes("김포")) {
-          kind = "DEPARTURE";
-        } else if (dest.includes("김포") && !origin.includes("김포")) {
-          kind = "ARRIVAL";
-        }
-
-        result.push({
-          ...item,
-          _kind: kind,
-          _time: t
-        });
-      }
-
-      return result;
-    }
-
-    function pickFlightsForHud(list, nowHhmm) {
-      if (!list || list.length === 0) return [];
-
-      const upcoming = list
-        .filter((x) => x._time >= nowHhmm)
-        .sort((a, b) => a._time.localeCompare(b._time));
-
-      if (upcoming.length > 0) {
-        return upcoming.slice(0, 3);
-      }
-
-      return [...list]
-        .filter((x) => x._time < nowHhmm)
-        .sort((a, b) => b._time.localeCompare(a._time))
-        .slice(0, 3);
-    }
-
-    function renderActiveMode() {
+    function renderHud() {
       if (!lastPayload) return;
 
       const ticker = document.getElementById("flight-ticker");
       const modeBadge = document.getElementById("hud-mode");
-      const { hhmm } = getNowKstParts();
-
-      const depClean = dedupeFlights(lastPayload.departures, "DEPARTURE");
-      const arrClean = dedupeFlights(lastPayload.arrivals, "ARRIVAL");
-      const allClean = [...depClean, ...arrClean];
-
       const isDep = currentKind === "DEPARTURE";
+
       modeBadge.textContent = isDep ? "DEPARTURE" : "ARRIVAL";
       modeBadge.classList.toggle("arr-mode", !isDep);
 
-      let filtered = allClean.filter((x) => x._kind === currentKind);
-      if (filtered.length === 0) {
-        filtered = allClean;
-      }
+      const list = isDep
+        ? (lastPayload.departures || [])
+        : (lastPayload.arrivals || []);
 
-      const picked = pickFlightsForHud(filtered, hhmm);
-      if (picked.length === 0) {
+      const items = list.slice(0, 3);
+      if (items.length === 0) {
         ticker.innerHTML = `<span class="flight-item">표시할 김포공항 스케줄이 없습니다.</span>`;
         return;
       }
 
-      ticker.innerHTML = picked.map((item) => {
-        const acType = pickAircraftType(item);
+      ticker.innerHTML = items.map((item) => {
+        const t = item.time || item.etd || item.std || "";
         const route = `${item.origin || ""}-${item.dest || ""}`;
-
         return `
           <span class="flight-item">
             <span class="flight-no">${item.flightId || ""}</span>
-            ${acType ? `<span class="aircraft-type">${acType}</span>` : ""}
+            ${item.aircraft ? `<span class="aircraft-type">${item.aircraft}</span>` : ""}
             <span>${item.airline || ""}</span>
             <span>${route}</span>
-            <span>${formatHhmm(item._time)}</span>
+            <span>${formatHhmm(t)}</span>
           </span>
         `;
       }).join("");
@@ -270,11 +175,9 @@
         const res = await fetch(`${FLIGHTS_URL}?_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         lastPayload = await res.json();
-        renderActiveMode();
+        renderHud();
       } catch (err) {
-        if (lastPayload) {
-          renderActiveMode();
-        } else {
+        if (!lastPayload) {
           document.getElementById("flight-ticker").innerHTML =
             `<span class="flight-item">flights.json 연결 확인 중 (${err.message})</span>`;
         }
@@ -283,13 +186,11 @@
 
     updateClock();
     setInterval(updateClock, 1000);
-
     loadFlights();
     setInterval(loadFlights, POLL_INTERVAL_MS);
-
     setInterval(() => {
       currentKind = currentKind === "DEPARTURE" ? "ARRIVAL" : "DEPARTURE";
-      renderActiveMode();
+      renderHud();
     }, MODE_SWITCH_MS);
   </script>
 </body>
