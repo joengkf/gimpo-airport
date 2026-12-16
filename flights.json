@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T06:52:02.758Z",
+  "updatedAt": "2026-12-16T06:53:45.868Z",
   "schDate": "20261216",
   "departures": [
     {
@@ -478,7 +478,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -492,7 +492,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
