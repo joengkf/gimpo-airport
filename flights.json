@@ -1,36 +1,8 @@
 {
-  "updatedAt": "2026-12-16T13:47:58.499Z",
+  "updatedAt": "2026-12-16T13:53:05.753Z",
   "schDate": "20261216",
   "departures": [],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2151",
-      "std": "2150",
-      "etd": "2151",
-      "airline": "대한항공",
-      "flightId": "KE1836",
-      "aircraft": "",
-      "origin": "부산/김해",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2227",
-      "std": "2150",
-      "etd": "2227",
-      "airline": "대한항공",
-      "flightId": "KE1318",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
