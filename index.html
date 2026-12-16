@@ -206,11 +206,21 @@
       return result;
     }
 
-    function pickUpcomingThree(list, nowHhmm) {
+    function pickFlightsForHud(list, nowHhmm) {
       if (!list || list.length === 0) return [];
-      return list
+
+      const upcoming = list
         .filter((x) => x._time >= nowHhmm)
-        .sort((a, b) => a._time.localeCompare(b._time))
+        .sort((a, b) => a._time.localeCompare(b._time));
+
+      if (upcoming.length > 0) {
+        return upcoming.slice(0, 3);
+      }
+
+      // 현재 시각 이후 편이 없으면 직전 시간대 중 가장 가까운 3편 표시
+      return [...list]
+        .filter((x) => x._time < nowHhmm)
+        .sort((a, b) => b._time.localeCompare(a._time))
         .slice(0, 3);
     }
 
@@ -234,9 +244,9 @@
         filtered = allClean;
       }
 
-      const picked = pickUpcomingThree(filtered, hhmm);
+      const picked = pickFlightsForHud(filtered, hhmm);
       if (picked.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">${formatHhmm(hhmm)} 이후 등록된 김포공항 스케줄이 없습니다.</span>`;
+        ticker.innerHTML = `<span class="flight-item">표시할 김포공항 스케줄이 없습니다.</span>`;
         return;
       }
 
