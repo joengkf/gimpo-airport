@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ICN 인천공항 스케줄 HUD</title>
+  <title>GMP 김포공항 스케줄 HUD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -137,7 +137,7 @@
   <div id="hud-bar">
     <div class="hud-left">
       <span class="live-badge">LIVE</span>
-      <span class="airport-title">ICN 인천공항</span>
+      <span class="airport-title">GMP 김포공항</span>
       <span id="mode-badge" class="mode-badge">ARRIVAL</span>
     </div>
     <div class="ticker-wrap">
@@ -151,38 +151,21 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
     const MODE_SWITCH_MS = 20000;
-    const RANGE_MIN = 45;
+    const RANGE_MIN = 180;
     const MAX_ITEMS = 12;
     const STALE_MS = 180 * 60 * 1000; // 3시간까지 기존 데이터 유지
 
-    // "ICAO" (3자리: KAL 034) | "IATA" (2자리: KE 034) | "AS_IS"
+    // "ICAO" (3자리: KAL 000) | "IATA" (2자리: KE 000) | "AS_IS"
     const FLIGHT_CODE_MODE = "ICAO";
 
     const AIRLINE_MASTER = [
       ["KE", "KAL", "대한항공"], ["OZ", "AAR", "아시아나항공"], ["7C", "JJA", "제주항공"],
       ["LJ", "JIN", "진에어"], ["TW", "TWB", "티웨이항공"], ["BX", "ABL", "에어부산"],
       ["RS", "ASV", "에어서울"], ["ZE", "ESR", "이스타항공"], ["YP", "APZ", "에어프레미아"],
-      ["4V", "KZR", "에어인천"], ["WE", "PTA", "파라타항공"],
+      ["WE", "PTA", "파라타항공"],
       ["JL", "JAL", "일본항공"], ["NH", "ANA", "전일본공수"], ["MM", "APJ", "피치항공"],
-      ["NQ", "AJX", "에어재팬"], ["GK", "JJP", "젯스타재팬"], ["7G", "SFJ", "스타플라이어"],
-      ["ZG", "TZP", "집에어"],
       ["CA", "CCA", "중국국제항공"], ["MU", "CES", "중국동방항공"], ["CZ", "CSN", "중국남방항공"],
-      ["FM", "CSH", "상하이항공"], ["MF", "CXA", "샤먼항공"], ["9C", "CQH", "춘추항공"],
-      ["HU", "CHH", "하이난항공"], ["ZH", "CSZ", "심천항공"], ["CX", "CPA", "캐세이퍼시픽"],
-      ["UO", "HKE", "홍콩익스프레스"], ["HX", "CRK", "홍콩항공"], ["NX", "AMU", "에어마카오"],
-      ["CI", "CAL", "중화항공"], ["BR", "EVA", "에바항공"], ["IT", "TTW", "타이거에어대만"],
-      ["SQ", "SIA", "싱가포르항공"], ["TR", "TGW", "스쿠트항공"], ["TG", "THA", "타이항공"],
-      ["VJ", "VJC", "비엣젯항공"], ["VN", "HVN", "베트남항공"], ["PR", "PAL", "필리핀항공"],
-      ["5J", "CEB", "세부퍼시픽"], ["Z2", "APG", "필리핀에어아시아"], ["MH", "MAS", "말레이시아항공"],
-      ["AK", "AXM", "에어아시아"], ["D7", "XAX", "에어아시아엑스"], ["GA", "GIA", "가루다인도네시아"],
-      ["AI", "AIC", "에어인디아"], ["HY", "UZB", "우즈베키스탄항공"], ["KC", "KZR", "에어아스타나"],
-      ["M0", "MNG", "에어로 몽골리아"],
-      ["DL", "DAL", "델타항공"], ["UA", "UAL", "유나이티드항공"], ["AA", "AAL", "아메리칸항공"],
-      ["HA", "HAL", "하와이안항공"], ["AC", "ACA", "에어캐나다"], ["LH", "DLH", "루프트한자"],
-      ["AF", "AFR", "에어프랑스"], ["KL", "KLM", "KLM네덜란드항공"], ["BA", "BAW", "영국항공"],
-      ["AY", "FIN", "핀에어"], ["LO", "LOT", "LOT폴란드항공"], ["TK", "THY", "터키항공"],
-      ["EK", "UAE", "에미레이트항공"], ["QR", "QTR", "카타르항공"], ["EY", "ETD", "에티하드항공"],
-      ["ET", "ETH", "에티오피아항공"], ["QF", "QFA", "콴타스항공"]
+      ["FM", "CSH", "상하이항공"], ["CI", "CAL", "중화항공"], ["BR", "EVA", "에바항공"]
     ];
 
     const ICAO_TO_IATA = {};
@@ -354,7 +337,7 @@
       const itemsHtml = nearest.map((f) => {
         const originText = f.origin || "출발지";
         const destText = f.dest || "목적지";
-        const route = isDep ? `인천 → ${esc(destText)}` : `${esc(originText)} → 인천`;
+        const route = isDep ? `김포 → ${esc(destText)}` : `${esc(originText)} → 김포`;
         const remarkHtml = f.remark ? `<span class="f-remark">${esc(f.remark)}</span>` : "";
         const displayCode = formatFlightCode(f.flightId);
         const displayAirline = resolveAirlineName(f.flightId, f.airline);
