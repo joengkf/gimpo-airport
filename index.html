@@ -120,7 +120,11 @@
     const SLIDE_MS = 700; // 슬라이드 속도 (클수록 천천히)
     const MAX_ITEMS = 4;
     const STALE_MS = 30 * 60 * 1000;
-    const RANGE_MIN = 10; // 지금 시각 전후 몇 분까지 보여줄지
+    const RANGE_MIN = 10; // 도착편: 지금 시각 전후 몇 분까지 보여줄지
+    // 출발편은 게이트를 떠난 뒤 택시·이륙하므로 지난 편을 더 오래 보여준다
+    const DEP_PAST_MIN = 25;  // 출발 시각이 이만큼 지난 편까지
+    const DEP_AHEAD_MIN = 5;  // 출발 시각이 이만큼 남은 편부터
+    const DEP_FOCUS_MIN = 10; // 4편이 넘으면 출발 시각이 이만큼 지난 편 위주
     const POLL_INTERVAL_MS = 10000;
 
     let lastPayload = null;
@@ -166,15 +170,20 @@
       const nowMin = kst.getUTCHours() * 60 + kst.getUTCMinutes();
       const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
       const done = isDep ? "출발" : "도착";
+      // 지금 기준 몇 분 차이인지 (음수면 지난 시각)
+      const diff = (f) => toMin(f.time) - nowMin;
+      const gap = (f) => Math.abs(diff(f) + (isDep ? DEP_FOCUS_MIN : 0));
       const items = list
-        .filter((f) => f.time && Math.abs(toMin(f.time) - nowMin) <= RANGE_MIN)
+        .filter((f) => f.time && (isDep
+          ? diff(f) >= -DEP_PAST_MIN && diff(f) <= DEP_AHEAD_MIN && !String(f.remark).includes("결항")
+          : Math.abs(diff(f)) <= RANGE_MIN))
         // 4편이 넘으면 지금 시각에 가까운 편부터 고른 뒤 시간순으로 표시
-        .sort((a, b) => Math.abs(toMin(a.time) - nowMin) - Math.abs(toMin(b.time) - nowMin))
+        .sort((a, b) => gap(a) - gap(b))
         .slice(0, MAX_ITEMS)
         .sort((a, b) => a.time.localeCompare(b.time));
 
       if (items.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">전후 ${RANGE_MIN}분 안에 ${done}편이 없습니다.</span>`;
+        ticker.innerHTML = `<span class="flight-item">${isDep ? "지금 시간대" : "전후 " + RANGE_MIN + "분 안"}에 ${done}편이 없습니다.</span>`;
         return;
       }
 
