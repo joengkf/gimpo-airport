@@ -120,6 +120,7 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
     const MODE_SWITCH_MS = 6000;
+    const POLL_INTERVAL_MS = 5000;
 
     let lastPayload = null;
     let currentKind = "DEPARTURE";
@@ -205,15 +206,12 @@
       return result;
     }
 
-    function pickThreeAroundNow(list, nowHhmm) {
+    function pickUpcomingThree(list, nowHhmm) {
       if (!list || list.length === 0) return [];
-      const upcoming = list.filter((x) => x._time >= nowHhmm).sort((a, b) => a._time.localeCompare(b._time));
-      const earlier = list.filter((x) => x._time < nowHhmm).sort((a, b) => b._time.localeCompare(a._time));
-
-      if (upcoming.length > 0) {
-        return [...earlier.slice(0, 1), ...upcoming].slice(0, 3);
-      }
-      return [...list].sort((a, b) => b._time.localeCompare(a._time)).slice(0, 3);
+      return list
+        .filter((x) => x._time >= nowHhmm)
+        .sort((a, b) => a._time.localeCompare(b._time))
+        .slice(0, 3);
     }
 
     function renderActiveMode() {
@@ -227,23 +225,20 @@
       const arrClean = dedupeFlights(lastPayload.arrivals, "ARRIVAL");
       const allClean = [...depClean, ...arrClean];
 
-      let activeKind = currentKind;
-      let filtered = allClean.filter((x) => x._kind === activeKind);
+      const isDep = currentKind === "DEPARTURE";
+      modeBadge.textContent = isDep ? "DEPARTURE" : "ARRIVAL";
+      modeBadge.classList.toggle("arr-mode", !isDep);
 
+      let filtered = allClean.filter((x) => x._kind === currentKind);
       if (filtered.length === 0) {
         filtered = allClean;
       }
 
-      const picked = pickThreeAroundNow(filtered, hhmm);
+      const picked = pickUpcomingThree(filtered, hhmm);
       if (picked.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">표시할 김포공항 스케줄이 없습니다.</span>`;
+        ticker.innerHTML = `<span class="flight-item">${formatHhmm(hhmm)} 이후 등록된 김포공항 스케줄이 없습니다.</span>`;
         return;
       }
-
-      const displayKind = picked[0]._kind || activeKind;
-      const isDep = displayKind === "DEPARTURE";
-      modeBadge.textContent = isDep ? "DEPARTURE" : "ARRIVAL";
-      modeBadge.classList.toggle("arr-mode", !isDep);
 
       ticker.innerHTML = picked.map((item) => {
         const acType = pickAircraftType(item);
@@ -281,7 +276,7 @@
     setInterval(updateClock, 1000);
 
     loadFlights();
-    setInterval(loadFlights, 10000);
+    setInterval(loadFlights, POLL_INTERVAL_MS);
 
     setInterval(() => {
       currentKind = currentKind === "DEPARTURE" ? "ARRIVAL" : "DEPARTURE";
