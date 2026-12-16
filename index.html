@@ -118,6 +118,7 @@
     const MODE_SWITCH_MS = 8000;
     const MAX_ITEMS = 4;
     const STALE_MS = 30 * 60 * 1000;
+    const RANGE_MIN = 10; // 지금 시각 전후 몇 분까지 보여줄지
     const POLL_INTERVAL_MS = 10000;
 
     let lastPayload = null;
@@ -164,12 +165,14 @@
       const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
       const done = isDep ? "출발" : "도착";
       const items = list
-        .filter((f) => f.remark !== done && f.time && toMin(f.time) >= nowMin - 10)
-        .sort((a, b) => a.time.localeCompare(b.time))
-        .slice(0, MAX_ITEMS);
+        .filter((f) => f.time && Math.abs(toMin(f.time) - nowMin) <= RANGE_MIN)
+        // 4편이 넘으면 지금 시각에 가까운 편부터 고른 뒤 시간순으로 표시
+        .sort((a, b) => Math.abs(toMin(a.time) - nowMin) - Math.abs(toMin(b.time) - nowMin))
+        .slice(0, MAX_ITEMS)
+        .sort((a, b) => a.time.localeCompare(b.time));
 
       if (items.length === 0) {
-        ticker.innerHTML = `<span class="flight-item">예정된 ${done}편이 없습니다.</span>`;
+        ticker.innerHTML = `<span class="flight-item">전후 ${RANGE_MIN}분 안에 ${done}편이 없습니다.</span>`;
         return;
       }
 
