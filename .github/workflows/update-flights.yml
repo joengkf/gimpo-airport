@@ -29,29 +29,10 @@ jobs:
 
           const rawKey = (process.env.API_KEY || "").trim();
           const serviceKey = rawKey.includes("%") ? rawKey : encodeURIComponent(rawKey);
-
           const baseUrl = "https://apis.data.go.kr/B551178/flight-status/arrival";
 
           const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
           const ymd = nowKst.toISOString().slice(0, 10).replace(/-/g, "");
-
-          // 현재 KST 기준 -30분 ~ +120분 범위 조회
-          const startKst = new Date(nowKst.getTime() - 30 * 60 * 1000);
-          const endKst = new Date(nowKst.getTime() + 120 * 60 * 1000);
-
-          const startDayStr = startKst.toISOString().slice(0, 10);
-          const nowDayStr = nowKst.toISOString().slice(0, 10);
-          const endDayStr = endKst.toISOString().slice(0, 10);
-
-          const schStTime = startDayStr !== nowDayStr
-            ? "0000"
-            : startKst.toISOString().slice(11, 16).replace(":", "");
-
-          const schEdTime = endDayStr !== nowDayStr
-            ? "2359"
-            : endKst.toISOString().slice(11, 16).replace(":", "");
-
-          console.log(`Querying KST window: ${schStTime} ~ ${schEdTime} on ${ymd}`);
 
           function makeUrl(lineType, ioType) {
             const params = new URLSearchParams({
@@ -59,8 +40,6 @@ jobs:
               schLineType: lineType,
               schIOType: ioType,
               schAirCode: "GMP",
-              schStTime,
-              schEdTime,
               numOfRows: "100",
               pageNo: "1",
               type: "json"
@@ -76,19 +55,11 @@ jobs:
             return s;
           }
 
-          function parseItems(jsonText, fallbackDir, debugKey) {
+          function parseItems(jsonText, fallbackDir) {
             try {
               const obj = JSON.parse(jsonText);
               const rawItems = obj?.response?.body?.items?.item;
               const list = Array.isArray(rawItems) ? rawItems : (rawItems ? [rawItems] : []);
-
-              const times = list
-                .map(it => extractHHMM(it.estimateddatetime || it.scheduledatetime))
-                .filter(Boolean)
-                .sort();
-              const minT = times[0] || "-";
-              const maxT = times[times.length - 1] || "-";
-              console.log(`[${debugKey}] raw count=${list.length}, time range=${minT}~${maxT}`);
 
               return list
                 .filter(item => item.depAirportCode === "GMP" || item.arrAirportCode === "GMP")
@@ -115,50 +86,39 @@ jobs:
                   };
                 });
             } catch (e) {
-              console.log(`[${debugKey}] parse error: ${e.message}`);
               return [];
             }
           }
 
           (async () => {
             const targets = [
-              { key: "domDep", line: "D", io: "O", dir: "departure" },
-              { key: "domArr", line: "D", io: "I", dir: "arrival" },
-              { key: "intDep", line: "I", io: "O", dir: "departure" },
-              { key: "intArr", line: "I", io: "I", dir: "arrival" }
+              { line: "D", io: "O", dir: "departure" },
+              { line: "D", io: "I", dir: "arrival" },
+              { line: "I", io: "O", dir: "departure" },
+              { line: "I", io: "I", dir: "arrival" }
             ];
 
-            const rawDump = {};
             const departures = [];
             const arrivals = [];
 
             for (const t of targets) {
-              const url = makeUrl(t.line, t.io);
-              const res = await fetch(url);
+              const res = await fetch(makeUrl(t.line, t.io));
               const text = await res.text();
-              rawDump[t.key] = text;
-
-              const parsed = parseItems(text, t.dir, t.key);
+              const parsed = parseItems(text, t.dir);
               for (const row of parsed) {
                 if (row.direction === "departure") departures.push(row);
                 else arrivals.push(row);
               }
             }
 
-            departures.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-            arrivals.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-
             const output = {
               updatedAt: new Date().toISOString(),
               schDate: ymd,
-              window: `${schStTime}~${schEdTime}`,
               departures,
               arrivals
             };
 
-            fs.writeFileSync("flights-raw.txt", JSON.stringify(rawDump, null, 2), "utf8");
             fs.writeFileSync("flights.json", JSON.stringify(output, null, 2), "utf8");
-            console.log(`Saved flights.json (${schStTime}~${schEdTime}): departures=${departures.length}, arrivals=${arrivals.length}`);
           })();
           '
 
