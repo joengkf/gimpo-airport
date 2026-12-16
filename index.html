@@ -217,7 +217,6 @@
         return upcoming.slice(0, 3);
       }
 
-      // 현재 시각 이후 편이 없으면 직전 시간대 중 가장 가까운 3편 표시
       return [...list]
         .filter((x) => x._time < nowHhmm)
         .sort((a, b) => b._time.localeCompare(a._time))
