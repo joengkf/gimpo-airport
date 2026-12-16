@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T13:53:05.753Z",
+  "updatedAt": "2026-12-16T13:54:40.772Z",
   "schDate": "20261216",
   "departures": [],
   "arrivals": [
@@ -258,16 +258,16 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2220",
+      "time": "2254",
       "std": "2220",
-      "etd": "2220",
+      "etd": "2254",
       "airline": "트리니티항공",
       "flightId": "TW730",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "지연"
+      "remark": "착륙"
     },
     {
       "direction": "arrival",
