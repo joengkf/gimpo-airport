@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# 앞 실행이 끝나기 전에 다음 실행이 겹쳐서 push가 충돌하는 것을 방지
+concurrency:
+  group: update-gimpo-flights
+  cancel-in-progress: false
+
 jobs:
   fetch-flights:
     runs-on: ubuntu-latest
@@ -24,108 +29,142 @@ jobs:
         env:
           API_KEY: ${{ secrets.GIMPO }}
         run: |
-          node -e '
+          node <<'EOF'
           const fs = require("fs");
 
           const rawKey = (process.env.API_KEY || "").trim();
           const serviceKey = rawKey.includes("%") ? rawKey : encodeURIComponent(rawKey);
-          const baseUrl = "https://apis.data.go.kr/B551178/flight-status/arrival";
+          const root = "https://apis.data.go.kr/B551178/flight-status";
 
           const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
           const ymd = nowKst.toISOString().slice(0, 10).replace(/-/g, "");
-
-          function makeUrl(lineType, ioType) {
-            const params = new URLSearchParams({
-              schDate: ymd,
-              schLineType: lineType,
-              schIOType: ioType,
-              schAirCode: "GMP",
-              numOfRows: "100",
-              pageNo: "1",
-              type: "json"
-            });
-            return `${baseUrl}?serviceKey=${serviceKey}&${params.toString()}`;
-          }
 
           function extractHHMM(dt) {
             if (!dt) return "";
             const s = String(dt).trim();
             if (s.length >= 12) return s.slice(8, 12);
-            if (s.length >= 4) return s.slice(-4);
-            return s;
+            return s.slice(-4);
           }
 
-          function parseItems(jsonText, fallbackDir) {
+          // API는 전국 공항 데이터를 주므로, 시간대를 좁혀 1시간씩 나눠 조회한다
+          const hour = nowKst.getUTCHours();
+          const windows = [];
+          for (let h = Math.max(hour - 1, 0); h <= Math.min(hour + 4, 23); h++) {
+            const hh = String(h).padStart(2, "0");
+            windows.push([`${hh}00`, `${hh}59`]);
+          }
+
+          async function fetchPage(path, from, to, pageNo) {
+            const params = new URLSearchParams({
+              searchday: ymd,
+              from_time: from,
+              to_time: to,
+              airport_code: "GMP",
+              numOfRows: "100",
+              pageNo: String(pageNo),
+              type: "json"
+            });
+            const res = await fetch(`${root}/${path}?serviceKey=${serviceKey}&${params}`, {
+              signal: AbortSignal.timeout(20000)
+            });
+            const text = await res.text();
+            let obj;
             try {
-              const obj = JSON.parse(jsonText);
-              const rawItems = obj?.response?.body?.items?.item;
-              const list = Array.isArray(rawItems) ? rawItems : (rawItems ? [rawItems] : []);
-
-              return list
-                .filter(item => item.depAirportCode === "GMP" || item.arrAirportCode === "GMP")
-                .map(item => {
-                  const ioVal = (item.io || "").toUpperCase();
-                  const direction = ioVal === "O" ? "departure" : (ioVal === "I" ? "arrival" : fallbackDir);
-                  const std = extractHHMM(item.scheduledatetime);
-                  const etd = extractHHMM(item.estimateddatetime);
-                  const time = etd || std;
-
-                  return {
-                    direction,
-                    type: item.line || "",
-                    time,
-                    std,
-                    etd,
-                    airline: item.airline || item.airlineKorean || item.airlineEnglish || "",
-                    flightId: item.flightid || item.airFln || "",
-                    aircraft: item.aircraft || item.aircraftType || item.acType || item.model || "",
-                    origin: item.depAirport || item.depAirportEng || "",
-                    dest: item.arrAirport || item.arrAirportEng || "",
-                    gate: item.gate || "",
-                    remark: item.rmkKor || item.rmkEng || ""
-                  };
-                });
+              obj = JSON.parse(text);
             } catch (e) {
-              return [];
+              throw new Error(`${path} HTTP ${res.status}, JSON 아님: ${text.slice(0, 300)}`);
             }
+            const code = obj?.response?.header?.resultCode;
+            if (!res.ok || !obj?.response?.body || (code && !["00", "0"].includes(String(code)))) {
+              throw new Error(`${path} HTTP ${res.status}: ${text.slice(0, 300)}`);
+            }
+            return obj.response.body;
+          }
+
+          async function fetchAll(path) {
+            const all = [];
+            for (const [from, to] of windows) {
+              for (let page = 1; page <= 10; page++) {
+                const body = await fetchPage(path, from, to, page);
+                const raw = body.items?.item;
+                const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+                console.log(`${path} ${from}-${to} p${page}: ${list.length}건 / 전체 ${body.totalCount}`);
+                // 날짜 조건이 무시되면 며칠 전 자료가 방송에 나가므로 바로 중단
+                const wrong = list.find(x => x.searchday && x.searchday !== ymd);
+                if (wrong) {
+                  throw new Error(`날짜 조건이 적용되지 않음 (요청 ${ymd}, 응답 ${wrong.searchday}, 전체 ${body.totalCount}건)`);
+                }
+                all.push(...list);
+                if (!list.length || page * 100 >= Number(body.totalCount || 0)) break;
+              }
+            }
+            return all;
+          }
+
+          function toRow(item, direction) {
+            const std = extractHHMM(item.scheduledatetime);
+            const etd = extractHHMM(item.estimateddatetime);
+            return {
+              direction,
+              type: item.line || "",
+              time: etd || std,
+              std,
+              etd,
+              airline: item.airline || item.airlineKorean || item.airlineEnglish || "",
+              flightId: item.flightid || item.flightId || item.airFln || "",
+              aircraft: item.aircraft || item.aircraftType || item.acType || item.model || "",
+              origin: item.depAirport || item.depAirportEng || "",
+              dest: item.arrAirport || item.arrvAirport || item.arrAirportEng || "",
+              gate: item.gate || "",
+              remark: item.rmkKor || item.rmkEng || ""
+            };
           }
 
           (async () => {
             const targets = [
-              { line: "D", io: "O", dir: "departure" },
-              { line: "D", io: "I", dir: "arrival" },
-              { line: "I", io: "O", dir: "departure" },
-              { line: "I", io: "I", dir: "arrival" }
+              { path: "depart", direction: "departure", list: [] },
+              { path: "arrival", direction: "arrival", list: [] }
             ];
 
-            const departures = [];
-            const arrivals = [];
-
             for (const t of targets) {
-              const res = await fetch(makeUrl(t.line, t.io));
-              const text = await res.text();
-              const parsed = parseItems(text, t.dir);
-              for (const row of parsed) {
-                if (row.direction === "departure") departures.push(row);
-                else arrivals.push(row);
+              const seen = new Set();
+              for (const item of await fetchAll(t.path)) {
+                const code = t.direction === "departure"
+                  ? item.depAirportCode
+                  : (item.arrAirportCode || item.arrvAirportCode);
+                if (code !== "GMP") continue;
+                const row = toRow(item, t.direction);
+                const key = `${row.flightId}|${row.std}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                t.list.push(row);
               }
+              t.list.sort((a, b) => a.std.localeCompare(b.std));
             }
 
+            const [dep, arr] = targets;
             const output = {
               updatedAt: new Date().toISOString(),
               schDate: ymd,
-              departures,
-              arrivals
+              departures: dep.list,
+              arrivals: arr.list
             };
-
             fs.writeFileSync("flights.json", JSON.stringify(output, null, 2), "utf8");
-          })();
-          '
+            console.log(`출발 ${dep.list.length}건, 도착 ${arr.list.length}건 저장`);
+          })().catch(e => {
+            console.error(e.message);
+            process.exit(1);
+          });
+          EOF
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --staged --quiet || git commit -m "Update Gimpo flight schedule"
+          git add flights.json
+          if git diff --staged --quiet; then
+            exit 0
+          fi
+          git commit -m "Update Gimpo flight schedule"
+          git pull --rebase
           git push
