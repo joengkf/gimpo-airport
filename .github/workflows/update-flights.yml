@@ -46,13 +46,14 @@ jobs:
             return s.slice(-4);
           }
 
-          // API는 전국 공항 데이터를 주므로, 시간대를 좁혀 1시간씩 나눠 조회한다
-          const hour = nowKst.getUTCHours();
-          const windows = [];
-          for (let h = Math.max(hour - 1, 0); h <= Math.min(hour + 4, 23); h++) {
-            const hh = String(h).padStart(2, "0");
-            windows.push([`${hh}00`, `${hh}59`]);
-          }
+          // 지금 기준 60분 전 ~ 45분 후만 조회 (화면은 이 중 전후 10분만 표시)
+          // 지연편과 예약 실행이 늦어지는 경우를 위해 표시 범위보다 넓게 받는다
+          const nowMin = nowKst.getUTCHours() * 60 + nowKst.getUTCMinutes();
+          const hhmm = (m) => {
+            const c = Math.min(Math.max(m, 0), 23 * 60 + 59);
+            return String(Math.floor(c / 60)).padStart(2, "0") + String(c % 60).padStart(2, "0");
+          };
+          const windows = [[hhmm(nowMin - 60), hhmm(nowMin + 45)]];
 
           async function fetchPage(path, from, to, pageNo) {
             const params = new URLSearchParams({
