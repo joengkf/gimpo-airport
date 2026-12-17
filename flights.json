@@ -1,21 +1,6 @@
 {
-  "updatedAt": "2026-12-17T14:37:02.613Z",
+  "updatedAt": "2026-12-17T14:41:24.494Z",
   "schDate": "20261217",
   "departures": [],
-  "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2233",
-      "std": "2240",
-      "etd": "2233",
-      "airline": "이스타항공",
-      "flightId": "ZE226",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    }
-  ]
+  "arrivals": []
 }
