@@ -175,46 +175,14 @@ jobs:
           });
           EOF
 
-      - name: Fetch Gimpo ADS-B and build adsb.json
-        env:
-          ADSB_API_KEY: ${{ secrets.ADSB_API_KEY }}
-        run: |
-          node <<'EOF'
-          const fs = require("fs");
-
-          const ADSB_URL = "https://api.adsb.lol/v2/point/37.5583/126.7906/3";
-          const apiKey = (process.env.ADSB_API_KEY || "").trim();
-
-          (async () => {
-            const headers = apiKey ? { "x-api-key": apiKey } : {};
-            const res = await fetch(ADSB_URL, {
-              headers,
-              signal: AbortSignal.timeout(20000)
-            });
-            if (!res.ok) {
-              throw new Error(`ADSB HTTP ${res.status}`);
-            }
-            const data = await res.json();
-            const output = {
-              ...data,
-              fetchedAt: new Date().toISOString()
-            };
-            fs.writeFileSync("adsb.json", JSON.stringify(output), "utf8");
-            console.log(`ADSB ${Array.isArray(data.ac) ? data.ac.length : 0}건 저장`);
-          })().catch(e => {
-            console.error("ADSB 수집 실패:", e.message);
-            process.exit(1);
-          });
-          EOF
-
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add flights.json adsb.json
+          git add flights.json
           if git diff --staged --quiet; then
             exit 0
           fi
-          git commit -m "Update Gimpo flight schedule and ADS-B"
+          git commit -m "Update Gimpo flight schedule"
           git pull --rebase
           git push
