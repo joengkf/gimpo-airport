@@ -167,8 +167,9 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
 
-    // KST 시계 기준 표시 범위 (출발은 택싱 중인 편을 위해 전 20분, 도착은 전 10분 / 공통 후 10분)
-    const DEP_BEFORE_MIN = 20;
+    // KST 시계 기준 표시 범위 (출발 전 단계는 전 40분, "출발"과 도착은 전 10분 / 공통 후 10분)
+    const DEP_BEFORE_MIN = 40;   // 탑승중·마감예정·지연 등 아직 "출발"이 아닌 편
+    const DEPARTED_BEFORE_MIN = 10;
     const ARR_BEFORE_MIN = 10;
     const DISPLAY_AFTER_MIN = 10;
 
@@ -187,7 +188,7 @@
 
     const AIRLINE_MASTER = [
       ["KE", "KAL", "대한항공"], ["OZ", "AAR", "아시아나항공"], ["7C", "JJA", "제주항공"],
-      ["LJ", "JNA", "진에어"], ["TW", "TWB", "티웨이항공"], ["BX", "ABL", "에어부산"],
+      ["LJ", "JNA", "진에어"], ["TW", "TWB", "트리니티항공"], ["BX", "ABL", "에어부산"],
       ["RS", "ASV", "에어서울"], ["ZE", "ESR", "이스타항공"], ["YP", "APZ", "에어프레미아"],
       ["4V", "KZR", "에어인천"], ["WE", "PTA", "파라타항공"], ["RF", "EOK", "에어로케이"],
       ["HI", "HGG", "하이에어"],
@@ -309,12 +310,17 @@
       return String(r || "").replace(/\s+/g, "");
     }
 
-    // 김포 출발: 결항·회항만 제외 (탑승·택싱 등 이륙 준비 중인 편 포함)
+    // 김포 출발: 결항·회항·수속중 제외
     function filterDeparturesForGimpo(list) {
-      return (list || []).filter((f) => {
-        const r = cleanRemark(f?.remark);
-        return r !== "결항" && r !== "회항";
-      });
+      return (list || []).filter((f) => !["결항", "회항", "수속중"].includes(cleanRemark(f?.remark)));
+    }
+
+    // 아직 "출발"이 아닌 편을 먼저, 최근 "출발"한 편을 뒤에 표시
+    function selectDepartures(list, baseMin) {
+      const all = selectKstWindowFlights(filterDeparturesForGimpo(list), baseMin, DEP_BEFORE_MIN);
+      const gone = (f) => cleanRemark(f.remark) === "출발";
+      const recent = (f) => diffKstMinutes(flightToKstMinutes(f), baseMin) >= -DEPARTED_BEFORE_MIN;
+      return [...all.filter((f) => !gone(f)), ...all.filter((f) => gone(f) && recent(f))];
     }
 
     // 김포 도착: 빈칸(""), "착륙", "접근", "예정", "지연" 포함 ("도착", "결항", "회항" 제외)
@@ -390,7 +396,7 @@
     function buildScreens() {
       const baseMin = getBaseKstMinutes();
       const groups = [
-        ["DEPARTURE", selectKstWindowFlights(filterDeparturesForGimpo(lastPayload.departures), baseMin, DEP_BEFORE_MIN)],
+        ["DEPARTURE", selectDepartures(lastPayload.departures, baseMin)],
         ["ARRIVAL", selectKstWindowFlights(filterArrivalsForGimpo(lastPayload.arrivals), baseMin, ARR_BEFORE_MIN)]
       ];
       const screens = [];
