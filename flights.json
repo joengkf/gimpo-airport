@@ -1,35 +1,7 @@
 {
-  "updatedAt": "2026-12-17T09:20:28.556Z",
+  "updatedAt": "2026-12-17T09:21:26.637Z",
   "schDate": "20261217",
   "departures": [
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1727",
-      "std": "1720",
-      "etd": "1727",
-      "airline": "트리니티항공",
-      "flightId": "TW723",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국제",
-      "time": "1731",
-      "std": "1720",
-      "etd": "1731",
-      "airline": "대한항공",
-      "flightId": "KE2121",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "오사카/간사이",
-      "gate": "",
-      "remark": "출발"
-    },
     {
       "direction": "departure",
       "type": "국내",
@@ -329,20 +301,6 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "1704",
-      "std": "1720",
-      "etd": "1704",
-      "airline": "에어서울",
-      "flightId": "RS6356",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
       "time": "1722",
       "std": "1735",
       "etd": "1722",
@@ -577,20 +535,6 @@
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1818",
-      "std": "1720",
-      "etd": "1818",
-      "airline": "대한항공",
-      "flightId": "KE1228",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "착륙"
     },
     {
       "direction": "arrival",
