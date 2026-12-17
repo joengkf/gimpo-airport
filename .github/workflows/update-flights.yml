@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Fetch Gimpo flight status and build flights.json
         env:
@@ -55,6 +55,21 @@ jobs:
           };
           const windows = [[hhmm(nowMin - 60), hhmm(nowMin + 45)]];
 
+          // 연결 실패 시 5초, 10초, 15초 간격으로 최대 4번 시도
+          async function fetchText(path, url) {
+            for (let attempt = 1; ; attempt++) {
+              try {
+                const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+                return { res, text: await res.text() };
+              } catch (e) {
+                const reason = e.cause?.code || e.cause?.message || e.name;
+                console.log(`${path} 연결 실패 ${attempt}/4: ${e.message} (${reason})`);
+                if (attempt >= 4) throw e;
+                await new Promise(r => setTimeout(r, attempt * 5000));
+              }
+            }
+          }
+
           async function fetchPage(path, from, to, pageNo) {
             const params = new URLSearchParams({
               searchday: ymd,
@@ -65,10 +80,7 @@ jobs:
               pageNo: String(pageNo),
               type: "json"
             });
-            const res = await fetch(`${root}/${path}?serviceKey=${serviceKey}&${params}`, {
-              signal: AbortSignal.timeout(20000)
-            });
-            const text = await res.text();
+            const { res, text } = await fetchText(path, `${root}/${path}?serviceKey=${serviceKey}&${params}`);
             let obj;
             try {
               obj = JSON.parse(text);
@@ -129,7 +141,8 @@ jobs:
 
             for (const t of targets) {
               const seen = new Set();
-              for (const item of await fetchAll(t.path)) {
+              const items = await fetchAll(t.path);
+              for (const item of items) {
                 const code = t.direction === "departure"
                   ? item.depAirportCode
                   : (item.arrAirportCode || item.arrvAirportCode);
@@ -140,7 +153,11 @@ jobs:
                 seen.add(key);
                 t.list.push(row);
               }
-              t.list.sort((a, b) => a.std.localeCompare(b.std));
+              // 받은 자료가 전부 걸러지면 필드명이 다를 수 있으므로 저장하지 않고 중단
+              if (items.length && !t.list.length) {
+                throw new Error(`${t.path}: ${items.length}건을 받았지만 모두 걸러짐. 필드명: ${Object.keys(items[0])}`);
+              }
+              t.list.sort((a, b) => a.time.localeCompare(b.time));
             }
 
             const [dep, arr] = targets;
@@ -153,7 +170,7 @@ jobs:
             fs.writeFileSync("flights.json", JSON.stringify(output, null, 2), "utf8");
             console.log(`출발 ${dep.list.length}건, 도착 ${arr.list.length}건 저장`);
           })().catch(e => {
-            console.error(e.message);
+            console.error(e.message, e.cause?.code || e.cause?.message || "");
             process.exit(1);
           });
           EOF
