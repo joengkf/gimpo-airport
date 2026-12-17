@@ -1,36 +1,8 @@
 {
-  "updatedAt": "2026-12-17T14:01:27.465Z",
+  "updatedAt": "2026-12-17T14:11:24.924Z",
   "schDate": "20261217",
   "departures": [],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2156",
-      "std": "2205",
-      "etd": "2156",
-      "airline": "대한항공",
-      "flightId": "KE1342",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2205",
-      "std": "2210",
-      "etd": "2205",
-      "airline": "제주항공",
-      "flightId": "7C138",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
@@ -139,34 +111,6 @@
       "flightId": "7C142",
       "aircraft": "",
       "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2224",
-      "std": "2205",
-      "etd": "2224",
-      "airline": "대한항공",
-      "flightId": "KE5712",
-      "aircraft": "",
-      "origin": "도쿄/하네다",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2224",
-      "std": "2205",
-      "etd": "2224",
-      "airline": "일본항공",
-      "flightId": "JL95",
-      "aircraft": "",
-      "origin": "도쿄/하네다",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
