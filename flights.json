@@ -1,36 +1,8 @@
 {
-  "updatedAt": "2026-12-17T14:11:24.924Z",
+  "updatedAt": "2026-12-17T14:21:30.168Z",
   "schDate": "20261217",
   "departures": [],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2208",
-      "std": "2215",
-      "etd": "2208",
-      "airline": "대한항공",
-      "flightId": "KE1350",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2213",
-      "std": "2215",
-      "etd": "2213",
-      "airline": "제주항공",
-      "flightId": "7C140",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국제",
@@ -41,20 +13,6 @@
       "flightId": "KE2122",
       "aircraft": "",
       "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2217",
-      "std": "2220",
-      "etd": "2217",
-      "airline": "트리니티항공",
-      "flightId": "TW730",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
