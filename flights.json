@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T13:31:27.770Z",
+  "updatedAt": "2026-12-17T13:41:24.233Z",
   "schDate": "20261217",
   "departures": [],
   "arrivals": [
@@ -379,7 +379,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -393,35 +393,35 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2235",
-      "std": "2235",
-      "etd": "2235",
-      "airline": "대한항공",
-      "flightId": "KE2110",
-      "aircraft": "",
-      "origin": "도쿄/하네다",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
+      "remark": "도착"
     },
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2240",
+      "time": "2233",
       "std": "2240",
-      "etd": "2240",
+      "etd": "2233",
       "airline": "이스타항공",
       "flightId": "ZE226",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": ""
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국제",
+      "time": "2236",
+      "std": "2235",
+      "etd": "2236",
+      "airline": "대한항공",
+      "flightId": "KE2110",
+      "aircraft": "",
+      "origin": "도쿄/하네다",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
     }
   ]
 }
