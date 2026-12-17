@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T09:16:29.679Z",
+  "updatedAt": "2026-12-17T09:19:23.196Z",
   "schDate": "20261217",
   "departures": [
     {
@@ -89,16 +89,16 @@
     {
       "direction": "departure",
       "type": "국내",
-      "time": "1805",
+      "time": "1818",
       "std": "1805",
-      "etd": "1805",
+      "etd": "1818",
       "airline": "섬에어",
       "flightId": "XU2597",
       "aircraft": "",
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "마감예정"
+      "remark": "출발"
     },
     {
       "direction": "departure",
@@ -140,7 +140,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승중"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -154,7 +154,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승장 입장"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -311,20 +311,6 @@
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1720",
-      "std": "1720",
-      "etd": "1720",
-      "airline": "대한항공",
-      "flightId": "KE1228",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "지연"
     },
     {
       "direction": "arrival",
@@ -534,7 +520,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -560,6 +546,20 @@
       "flightId": "MM743",
       "aircraft": "",
       "origin": "오사카/간사이",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "착륙"
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1818",
+      "std": "1720",
+      "etd": "1818",
+      "airline": "대한항공",
+      "flightId": "KE1228",
+      "aircraft": "",
+      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": "착륙"
