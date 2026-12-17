@@ -167,9 +167,9 @@
   <script>
     const FLIGHTS_URL = "./flights.json";
 
-    // KST 시계 기준 표시 범위 (지연 착륙편 포함을 위해 전 20분 ~ 후 20분)
-    const DISPLAY_BEFORE_MIN = 20;
-    const DISPLAY_AFTER_MIN = 20;
+    // KST 시계 기준 표시 범위 (전 10분 ~ 후 10분)
+    const DISPLAY_BEFORE_MIN = 10;
+    const DISPLAY_AFTER_MIN = 10;
 
     // 특정 KST 시각을 고정해 테스트할 때만 "22:53" 형태로 입력 (평소엔 "" 유지)
     const FIXED_KST_TIME = "";
@@ -332,8 +332,10 @@
           const d = diffKstMinutes(x.fMin, baseMin);
           return d >= -DISPLAY_BEFORE_MIN && d <= DISPLAY_AFTER_MIN;
         })
-        .sort((a, b) => diffKstMinutes(a.fMin, baseMin) - diffKstMinutes(b.fMin, baseMin))
+        // 편수가 넘치면 현재 시각에 가까운 편부터 고른 뒤, 시간순으로 표시
+        .sort((a, b) => Math.abs(diffKstMinutes(a.fMin, baseMin)) - Math.abs(diffKstMinutes(b.fMin, baseMin)))
         .slice(0, maxCount)
+        .sort((a, b) => diffKstMinutes(a.fMin, baseMin) - diffKstMinutes(b.fMin, baseMin))
         .map((x) => x.flight);
     }
 
