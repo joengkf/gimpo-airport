@@ -125,7 +125,7 @@
     const POLL_MS = 20000;
     const PAGE_MS = 6000;
     const PER_PAGE = 4;
-    const MAX_ALT_FT = 3000;
+    const MAX_ALT_FT = 5000;
 
     const AIRLINE_MASTER = [
       ["KE", "KAL", "대한항공"], ["OZ", "AAR", "아시아나항공"], ["7C", "JJA", "제주항공"],
@@ -189,9 +189,9 @@
         if (gs < 2) return null;
         order = gs >= 50 ? 0 : 2;
       } else {
-        if (!(a.alt_baro <= MAX_ALT_FT)) return null;
-        if (rate > 300 || rate < -300) order = 1;
-        else return null;
+        const alt = Number(a.alt_baro);
+        if (!Number.isFinite(alt) || alt > MAX_ALT_FT) return null;
+        order = Math.abs(rate) > 300 ? 1 : 2;
       }
       const found = m ? routes[m[1] + Number(m[2])] || [] : [];
       const route = found.length === 1 ? found[0] : null;
