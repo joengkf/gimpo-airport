@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMP 김포공항 실시간 위치 HUD (ADS-B)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      overflow: hidden;
+    }
+
+    #hud-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      background: rgba(10, 14, 22, 0.96);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      border-top: 2px solid #38bdf8;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      height: 100%;
+      background: #111827;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .live-badge {
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .airport-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .stage-viewport {
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      padding: 0 16px;
+    }
+
+    .stage-line {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 0;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+      transform: translateY(0);
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .stage-line.no-anim {
+      transition: none !important;
+    }
+
+    .stage-line.from-top {
+      transform: translateY(-100%);
+    }
+
+    .stage-line.exit-bottom {
+      transform: translateY(100%);
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .section-tag.dep {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .section-tag.arr {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .flight-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .f-time { color: #93c5fd; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .f-code { color: #fde047; font-weight: 800; }
+    .f-airline { color: #e2e8f0; }
+    .f-route { color: #ffffff; font-weight: 700; }
+
+    .divider {
+      color: rgba(255, 255, 255, 0.28);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .hud-right {
+      padding: 0 18px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: #111827;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud-bar">
+    <div class="hud-left"><span class="live-badge">LIVE</span><span class="airport-title">GMP 김포공항</span></div>
+    <div class="stage-viewport"><div id="stage-line" class="stage-line"></div></div>
+    <div class="hud-right"><span style="font-size:11px;opacity:.6;margin-right:10px">ADS-B: adsb.lol</span><span id="hud-clock">--:--:-- KST</span></div>
+  </div>
+  <script>
+    // 키는 파일에 적지 말고 주소 뒤에 붙입니다:  .../adsb.html#key=발급받은키
+    const API_KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+    const ADSB_URL = "https://api.adsb.lol/v2/point/37.5583/126.7906/3";  // 김포 중심 반경 3해리
+    const POLL_MS = 20000;      // 20초마다 조회 (1시간 180회)
+    const PAGE_MS = 6000;
+    const PER_PAGE = 4;
+    const MAX_ALT_FT = 3000;    // 이 고도 이하의 이륙·접근편만 표시
+
+    const AIRLINE_MASTER = [
+      ["KE", "KAL", "대한항공"], ["OZ", "AAR", "아시아나항공"], ["7C", "JJA", "제주항공"],
+      ["LJ", "JNA", "진에어"], ["TW", "TWB", "트리니티항공"], ["BX", "ABL", "에어부산"],
+      ["RS", "ASV", "에어서울"], ["ZE", "ESR", "이스타항공"], ["YP", "APZ", "에어프레미아"],
+      ["4V", "KZR", "에어인천"], ["WE", "PTA", "파라타항공"], ["RF", "EOK", "에어로케이"],
+      ["HI", "HGG", "하이에어"],
+      ["JL", "JAL", "일본항공"], ["NH", "ANA", "전일본공수"], ["MM", "APJ", "피치항공"],
+      ["NQ", "AJX", "에어재팬"], ["GK", "JJP", "젯스타재팬"], ["7G", "SFJ", "스타플라이어"],
+      ["ZG", "TZP", "집에어"],
+      ["CA", "CCA", "중국국제항공"], ["MU", "CES", "중국동방항공"], ["CZ", "CSN", "중국남방항공"],
+      ["FM", "CSH", "상하이항공"], ["MF", "CXA", "샤먼항공"], ["9C", "CQH", "춘추항공"],
+      ["HU", "CHH", "하이난항공"], ["ZH", "CSZ", "심천항공"], ["CX", "CPA", "캐세이퍼시픽"],
+      ["UO", "HKE", "홍콩익스프레스"], ["HX", "CRK", "홍콩항공"], ["NX", "AMU", "에어마카오"],
+      ["CI", "CAL", "중화항공"], ["BR", "EVA", "에바항공"], ["IT", "TTW", "타이거에어대만"],
+      ["SQ", "SIA", "싱가포르항공"], ["TR", "TGW", "스쿠트항공"], ["TG", "THA", "타이항공"],
+      ["VJ", "VJC", "비엣젯항공"], ["VN", "HVN", "베트남항공"], ["PR", "PAL", "필리핀항공"],
+      ["5J", "CEB", "세부퍼시픽"], ["Z2", "APG", "필리핀에어아시아"], ["MH", "MAS", "말레이시아항공"],
+      ["AK", "AXM", "에어아시아"], ["D7", "XAX", "에어아시아엑스"], ["GA", "GIA", "가루다인도네시아"],
+      ["AI", "AIC", "에어인디아"], ["HY", "UZB", "우즈베키스탄항공"], ["KC", "KZR", "에어아스타나"],
+      ["M0", "MNG", "에어로 몽골리아"],
+      ["DL", "DAL", "델타항공"], ["UA", "UAL", "유나이티드항공"], ["AA", "AAL", "아메리칸항공"],
+      ["HA", "HAL", "하와이안항공"], ["AC", "ACA", "에어캐나다"], ["LH", "DLH", "루프트한자"],
+      ["AF", "AFR", "에어프랑스"], ["KL", "KLM", "KLM네덜란드항공"], ["BA", "BAW", "영국항공"],
+      ["AY", "FIN", "핀에어"], ["LO", "LOT", "LOT폴란드항공"], ["TK", "THY", "터키항공"],
+      ["EK", "UAE", "에미레이트항공"], ["QR", "QTR", "카타르항공"], ["EY", "ETD", "에티하드항공"],
+      ["ET", "ETH", "에티오피아항공"], ["QF", "QFA", "콴타스항공"]
+    ];
+
+    const IATA_TO_ICAO = Object.fromEntries(AIRLINE_MASTER.map(([a, b]) => [a, b]));
+    const NAMES = Object.fromEntries(AIRLINE_MASTER.map(([, b, n]) => [b, n]));
+
+    let aircraft = [], routes = {}, page = 0, message = "위치 정보를 받는 중…", lastOk = 0, useKey = !!API_KEY;
+
+    const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // 공항 운항정보(flights.json)에서 편명별 목적지·출발지를 가져옴
+    async function loadRoutes() {
+      try {
+        const data = await (await fetch("./flights.json?_=" + Date.now(), { cache: "no-store" })).json();
+        const map = {};
+        for (const [list, isDep] of [[data.arrivals, false], [data.departures, true]]) {
+          for (const f of list || []) {
+            const m = String(f.flightId || "").match(/^([A-Z0-9]{2})(\d+)$/);
+            if (!m || !IATA_TO_ICAO[m[1]]) continue;
+            const key = IATA_TO_ICAO[m[1]] + Number(m[2]);
+            (map[key] = map[key] || []).push({ isDep, city: isDep ? f.dest : f.origin });
+          }
+        }
+        routes = map;
+      } catch (e) { /* 운항정보가 없어도 위치 표시는 계속 */ }
+    }
+
+    function classify(a) {
+      if (a.seen_pos > 60 || String(a.category || "").startsWith("C")) return null;   // 오래된 위치, 지상 차량 제외
+      const call = String(a.flight || "").trim().toUpperCase();
+      const m = call.match(/^([A-Z]{3})(\d+)[A-Z]?$/);
+      if (!m && !a.r) return null;
+      const gs = a.gs || 0, rate = a.baro_rate ?? a.geom_rate ?? 0;
+      let status, order;
+      if (a.alt_baro === "ground") {
+        if (gs < 2) return null;                       // 정지 중인 비행기는 제외
+        [status, order] = gs >= 50 ? ["활주로 주행", 0] : ["지상 이동", 2];
+      } else {
+        if (!(a.alt_baro <= MAX_ALT_FT)) return null;
+        if (rate > 300) [status, order] = ["이륙", 1];
+        else if (rate < -300) [status, order] = ["착륙 접근", 1];
+        else return null;
+      }
+      const found = m ? routes[m[1] + Number(m[2])] || [] : [];
+      // 같은 편명이 출발·도착에 모두 있으면 방향을 알 수 없으므로 생략
+      let route = found.length === 1 ? found[0] : null;
+      if (route && ((status === "이륙" && !route.isDep) || (status === "착륙 접근" && route.isDep))) route = null;
+      return {
+        order, status,
+        code: m ? m[1] + " " + m[2] : a.r,
+        airline: m ? NAMES[m[1]] || "" : "",
+        route: route ? (route.isDep ? "김포 → " + route.city : route.city + " → 김포") : ""
+      };
+    }
+
+    function render() {
+      let html = "";
+      if (lastOk && Date.now() - lastOk > 90000) aircraft = [];   // 오래된 위치는 지움
+      if (aircraft.length) {
+        const pages = Math.ceil(aircraft.length / PER_PAGE);
+        page %= pages;
+        html = aircraft.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((x) =>
+          `<span class="flight-item"><span class="section-tag ${x.status === "착륙 접근" ? "arr" : "dep"}">${x.status}</span>` +
+          `<span class="f-code">${esc(x.code)}</span><span class="f-airline">${esc(x.airline)}</span>` +
+          `<span class="f-route">${esc(x.route)}</span></span>`).join('<span class="divider">·</span>');
+      } else if (message) {
+        html = `<span class="f-airline">${esc(message)}</span>`;
+      }
+      document.getElementById("stage-line").innerHTML = html;
+    }
+
+    async function poll() {
+      let wait = POLL_MS;
+      try {
+        let res;
+        try {
+          res = await fetch(ADSB_URL, { cache: "no-store", headers: useKey ? { "x-api-key": API_KEY } : {} });
+        } catch (e) {
+          if (!useKey) throw e;
+          useKey = false;                              // 브라우저가 키 헤더를 막으면 키 없이 재시도
+          res = await fetch(ADSB_URL, { cache: "no-store" });
+        }
+        if (res.status === 429) {
+          wait = Math.max(Number(res.headers.get("Retry-After")) || 600, 60) * 1000;
+          throw new Error("오늘 호출 한도 초과 (429)");
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        aircraft = (data.ac || []).map(classify).filter(Boolean).sort((a, b) => a.order - b.order);
+        lastOk = Date.now();
+        message = "";
+      } catch (e) {
+        message = "위치 정보 오류: " + e.message;
+      }
+      render();
+      setTimeout(poll, wait);
+    }
+
+    function clock() {
+      document.getElementById("hud-clock").textContent =
+        new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Seoul" }) + " KST";
+    }
+
+    clock();
+    setInterval(clock, 1000);
+    setInterval(() => { page++; render(); }, PAGE_MS);
+    setInterval(loadRoutes, 60000);
+    render();
+    loadRoutes().then(poll);
+  </script>
+</body>
+</html>
