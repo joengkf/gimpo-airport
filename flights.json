@@ -1,21 +1,7 @@
 {
-  "updatedAt": "2026-12-17T09:15:54.127Z",
+  "updatedAt": "2026-12-17T09:16:29.679Z",
   "schDate": "20261217",
   "departures": [
-    {
-      "direction": "departure",
-      "type": "국제",
-      "time": "1719",
-      "std": "1715",
-      "etd": "1719",
-      "airline": "피치항공",
-      "flightId": "MM768",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "나고야/나고야/주부",
-      "gate": "",
-      "remark": "출발"
-    },
     {
       "direction": "departure",
       "type": "국내",
@@ -496,20 +482,6 @@
     },
     {
       "direction": "arrival",
-      "type": "국제",
-      "time": "1800",
-      "std": "1800",
-      "etd": "1800",
-      "airline": "피치항공",
-      "flightId": "MM743",
-      "aircraft": "",
-      "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
       "type": "국내",
       "time": "1801",
       "std": "1800",
@@ -548,7 +520,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -577,6 +549,20 @@
       "dest": "서울/김포",
       "gate": "",
       "remark": "사전결항"
+    },
+    {
+      "direction": "arrival",
+      "type": "국제",
+      "time": "1816",
+      "std": "1800",
+      "etd": "1816",
+      "airline": "피치항공",
+      "flightId": "MM743",
+      "aircraft": "",
+      "origin": "오사카/간사이",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "착륙"
     },
     {
       "direction": "arrival",
