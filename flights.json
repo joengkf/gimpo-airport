@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T08:01:30.693Z",
+  "updatedAt": "2026-12-18T08:05:14.095Z",
   "schDate": "20261218",
   "departures": [
     {
@@ -43,20 +43,6 @@
       "dest": "진주/사천",
       "gate": "",
       "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1640",
-      "std": "1640",
-      "etd": "1640",
-      "airline": "이스타항공",
-      "flightId": "ZE219",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -200,6 +186,20 @@
     },
     {
       "direction": "departure",
+      "type": "국내",
+      "time": "1702",
+      "std": "1640",
+      "etd": "1702",
+      "airline": "이스타항공",
+      "flightId": "ZE219",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "출발"
+    },
+    {
+      "direction": "departure",
       "type": "국제",
       "time": "1715",
       "std": "1715",
@@ -252,7 +252,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승장 입장"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -371,16 +371,16 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "1700",
+      "time": "1703",
       "std": "1700",
-      "etd": "1700",
+      "etd": "1703",
       "airline": "대한항공",
       "flightId": "KE1824",
       "aircraft": "",
       "origin": "부산/김해",
       "dest": "서울/김포",
       "gate": "",
-      "remark": ""
+      "remark": "착륙"
     },
     {
       "direction": "arrival",
@@ -474,6 +474,20 @@
       "etd": "1745",
       "airline": "제주항공",
       "flightId": "7C126",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1750",
+      "std": "1750",
+      "etd": "1750",
+      "airline": "대한항공",
+      "flightId": "KE1244",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
