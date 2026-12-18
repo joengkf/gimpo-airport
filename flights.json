@@ -1,49 +1,7 @@
 {
-  "updatedAt": "2026-12-18T01:51:25.284Z",
+  "updatedAt": "2026-12-18T02:01:24.602Z",
   "schDate": "20261218",
   "departures": [
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1005",
-      "std": "0955",
-      "etd": "1005",
-      "airline": "트리니티항공",
-      "flightId": "TW707",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1010",
-      "std": "0955",
-      "etd": "1010",
-      "airline": "에어서울",
-      "flightId": "RS6407",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1035",
-      "std": "1035",
-      "etd": "1035",
-      "airline": "제주항공",
-      "flightId": "7C113",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "마감예정"
-    },
     {
       "direction": "departure",
       "type": "국내",
@@ -57,20 +15,6 @@
       "dest": "제주",
       "gate": "",
       "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1040",
-      "std": "1040",
-      "etd": "1040",
-      "airline": "에어부산",
-      "flightId": "BX8045",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "부산/김해",
-      "gate": "",
-      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -102,20 +46,6 @@
     },
     {
       "direction": "departure",
-      "type": "국제",
-      "time": "1050",
-      "std": "1050",
-      "etd": "1050",
-      "airline": "트리니티항공",
-      "flightId": "TW651",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "가오슝",
-      "gate": "",
-      "remark": "마감예정"
-    },
-    {
-      "direction": "departure",
       "type": "국내",
       "time": "1055",
       "std": "1055",
@@ -127,6 +57,48 @@
       "dest": "제주",
       "gate": "",
       "remark": "마감예정"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1056",
+      "std": "1035",
+      "etd": "1056",
+      "airline": "제주항공",
+      "flightId": "7C113",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "출발"
+    },
+    {
+      "direction": "departure",
+      "type": "국제",
+      "time": "1059",
+      "std": "1050",
+      "etd": "1059",
+      "airline": "트리니티항공",
+      "flightId": "TW651",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "가오슝",
+      "gate": "",
+      "remark": "출발"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1101",
+      "std": "1040",
+      "etd": "1101",
+      "airline": "에어부산",
+      "flightId": "BX8045",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "부산/김해",
+      "gate": "",
+      "remark": "출발"
     },
     {
       "direction": "departure",
@@ -182,7 +154,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승장 입장"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -196,7 +168,7 @@
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "수속중"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -210,7 +182,7 @@
       "origin": "서울/김포",
       "dest": "오사카/간사이",
       "gate": "",
-      "remark": "수속중"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -238,7 +210,7 @@
       "origin": "서울/김포",
       "dest": "부산/김해",
       "gate": "",
-      "remark": "지연"
+      "remark": "탑승구 변경"
     },
     {
       "direction": "departure",
@@ -253,37 +225,37 @@
       "dest": "제주",
       "gate": "",
       "remark": "수속중"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1145",
+      "std": "1145",
+      "etd": "1145",
+      "airline": "트리니티항공",
+      "flightId": "TW711",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "탑승장 입장"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1145",
+      "std": "1145",
+      "etd": "1145",
+      "airline": "대한항공",
+      "flightId": "KE1087",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "탑승구 변경"
     }
   ],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "0948",
-      "std": "1000",
-      "etd": "0948",
-      "airline": "트리니티항공",
-      "flightId": "TW704",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "0953",
-      "std": "0955",
-      "etd": "0953",
-      "airline": "제주항공",
-      "flightId": "7C104",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
@@ -450,7 +422,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -474,6 +446,20 @@
       "etd": "1050",
       "airline": "제주항공",
       "flightId": "7C108",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1058",
+      "std": "1105",
+      "etd": "1058",
+      "airline": "대한항공",
+      "flightId": "KE1154",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
@@ -532,20 +518,6 @@
       "flightId": "FM3065",
       "aircraft": "",
       "origin": "상하이/훙차오",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1105",
-      "std": "1105",
-      "etd": "1105",
-      "airline": "대한항공",
-      "flightId": "KE1154",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": ""
@@ -616,6 +588,34 @@
       "flightId": "KE2112",
       "aircraft": "",
       "origin": "도쿄/하네다",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1140",
+      "std": "1140",
+      "etd": "1140",
+      "airline": "이스타항공",
+      "flightId": "ZE260",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": ""
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "1145",
+      "std": "1145",
+      "etd": "1145",
+      "airline": "대한항공",
+      "flightId": "KE1902",
+      "aircraft": "",
+      "origin": "광주",
       "dest": "서울/김포",
       "gate": "",
       "remark": ""
