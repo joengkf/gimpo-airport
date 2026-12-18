@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T13:21:33.895Z",
+  "updatedAt": "2026-12-18T13:31:27.589Z",
   "schDate": "20261218",
   "departures": [],
   "arrivals": [
@@ -41,20 +41,6 @@
       "flightId": "BX8070",
       "aircraft": "",
       "origin": "부산/김해",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2150",
-      "std": "2130",
-      "etd": "2150",
-      "airline": "제주항공",
-      "flightId": "7C134",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
@@ -230,20 +216,6 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2215",
-      "std": "2215",
-      "etd": "2215",
-      "airline": "제주항공",
-      "flightId": "7C140",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
       "time": "2216",
       "std": "2220",
       "etd": "2216",
@@ -267,7 +239,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -295,7 +267,35 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "2222",
+      "std": "2230",
+      "etd": "2222",
+      "airline": "진에어",
+      "flightId": "LJ6526",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "2225",
+      "std": "2215",
+      "etd": "2225",
+      "airline": "제주항공",
+      "flightId": "7C140",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -307,20 +307,6 @@
       "flightId": "JL5237",
       "aircraft": "",
       "origin": "도쿄/하네다",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2225",
-      "std": "2225",
-      "etd": "2225",
-      "airline": "이스타항공",
-      "flightId": "ZE278",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": ""
@@ -370,30 +356,30 @@
     {
       "direction": "arrival",
       "type": "국제",
-      "time": "2230",
+      "time": "2227",
       "std": "2230",
-      "etd": "2230",
+      "etd": "2227",
       "airline": "전일본공수",
       "flightId": "NH867",
       "aircraft": "",
       "origin": "도쿄/하네다",
       "dest": "서울/김포",
       "gate": "",
-      "remark": ""
+      "remark": "도착"
     },
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2230",
-      "std": "2230",
-      "etd": "2230",
-      "airline": "진에어",
-      "flightId": "LJ6526",
+      "time": "2229",
+      "std": "2225",
+      "etd": "2229",
+      "airline": "이스타항공",
+      "flightId": "ZE278",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": ""
+      "remark": "착륙"
     },
     {
       "direction": "arrival",
