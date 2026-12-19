@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T13:11:27.973Z",
+  "updatedAt": "2026-12-19T13:21:23.746Z",
   "schDate": "20261219",
   "departures": [],
   "arrivals": [
@@ -20,20 +20,6 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2120",
-      "std": "2120",
-      "etd": "2120",
-      "airline": "대한항공",
-      "flightId": "KE1848",
-      "aircraft": "",
-      "origin": "울산",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
       "time": "2133",
       "std": "2145",
       "etd": "2133",
@@ -41,20 +27,6 @@
       "flightId": "ZE222",
       "aircraft": "",
       "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2136",
-      "std": "2120",
-      "etd": "2136",
-      "airline": "대한항공",
-      "flightId": "KE2060",
-      "aircraft": "",
-      "origin": "상하이/훙차오",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
@@ -225,7 +197,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -281,35 +253,21 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2210",
-      "std": "2210",
-      "etd": "2210",
-      "airline": "제주항공",
-      "flightId": "7C138",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2215",
+      "time": "2212",
       "std": "2215",
-      "etd": "2215",
+      "etd": "2212",
       "airline": "제주항공",
       "flightId": "7C140",
       "aircraft": "",
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": ""
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -324,6 +282,20 @@
       "dest": "서울/김포",
       "gate": "",
       "remark": "지연"
+    },
+    {
+      "direction": "arrival",
+      "type": "국내",
+      "time": "2218",
+      "std": "2210",
+      "etd": "2218",
+      "airline": "제주항공",
+      "flightId": "7C138",
+      "aircraft": "",
+      "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "착륙"
     },
     {
       "direction": "arrival",
