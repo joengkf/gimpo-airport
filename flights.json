@@ -1,78 +1,8 @@
 {
-  "updatedAt": "2026-12-19T13:51:25.992Z",
+  "updatedAt": "2026-12-19T14:01:26.825Z",
   "schDate": "20261219",
   "departures": [],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2139",
-      "std": "2155",
-      "etd": "2139",
-      "airline": "에어부산",
-      "flightId": "BX8070",
-      "aircraft": "",
-      "origin": "부산/김해",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2151",
-      "std": "2155",
-      "etd": "2151",
-      "airline": "에어서울",
-      "flightId": "RS6502",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2154",
-      "std": "2200",
-      "etd": "2154",
-      "airline": "제주항공",
-      "flightId": "7C158",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2159",
-      "std": "2155",
-      "etd": "2159",
-      "airline": "일본항공",
-      "flightId": "JL5151",
-      "aircraft": "",
-      "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2159",
-      "std": "2155",
-      "etd": "2159",
-      "airline": "대한항공",
-      "flightId": "KE2120",
-      "aircraft": "",
-      "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국제",
@@ -83,20 +13,6 @@
       "flightId": "KE2122",
       "aircraft": "",
       "origin": "오사카/간사이",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "2205",
-      "std": "2155",
-      "etd": "2205",
-      "airline": "대한항공",
-      "flightId": "KE1326",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
@@ -202,20 +118,6 @@
     {
       "direction": "arrival",
       "type": "국내",
-      "time": "2231",
-      "std": "2200",
-      "etd": "2231",
-      "airline": "대한항공",
-      "flightId": "KE1334",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
       "time": "2233",
       "std": "2220",
       "etd": "2233",
@@ -240,20 +142,6 @@
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "2235",
-      "std": "2235",
-      "etd": "2235",
-      "airline": "대한항공",
-      "flightId": "KE2110",
-      "aircraft": "",
-      "origin": "도쿄/하네다",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
     },
     {
       "direction": "arrival",
@@ -303,8 +191,8 @@
       "time": "2244",
       "std": "2225",
       "etd": "2244",
-      "airline": "대한항공",
-      "flightId": "KE2104",
+      "airline": "일본항공",
+      "flightId": "JL5237",
       "aircraft": "",
       "origin": "도쿄/하네다",
       "dest": "서울/김포",
@@ -317,8 +205,8 @@
       "time": "2244",
       "std": "2225",
       "etd": "2244",
-      "airline": "일본항공",
-      "flightId": "JL5237",
+      "airline": "대한항공",
+      "flightId": "KE2104",
       "aircraft": "",
       "origin": "도쿄/하네다",
       "dest": "서울/김포",
@@ -337,7 +225,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -351,7 +239,7 @@
       "origin": "도쿄/하네다",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -365,7 +253,21 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국제",
+      "time": "2252",
+      "std": "2235",
+      "etd": "2252",
+      "airline": "대한항공",
+      "flightId": "KE2110",
+      "aircraft": "",
+      "origin": "도쿄/하네다",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
     }
   ]
 }
