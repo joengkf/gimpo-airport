@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T07:01:59.924Z",
+  "updatedAt": "2026-12-19T07:05:01.576Z",
   "schDate": "20261219",
   "departures": [
     {
@@ -75,20 +75,6 @@
     {
       "direction": "departure",
       "type": "국내",
-      "time": "1545",
-      "std": "1545",
-      "etd": "1545",
-      "airline": "대한항공",
-      "flightId": "KE1907",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "광주",
-      "gate": "",
-      "remark": "마감예정"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
       "time": "1549",
       "std": "1540",
       "etd": "1549",
@@ -112,7 +98,7 @@
       "origin": "서울/김포",
       "dest": "도쿄/하네다",
       "gate": "",
-      "remark": "탑승중"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -187,6 +173,20 @@
     {
       "direction": "departure",
       "type": "국내",
+      "time": "1602",
+      "std": "1545",
+      "etd": "1602",
+      "airline": "대한항공",
+      "flightId": "KE1907",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "광주",
+      "gate": "",
+      "remark": "출발"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
       "time": "1605",
       "std": "1605",
       "etd": "1605",
@@ -210,7 +210,7 @@
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "탑승중"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -294,7 +294,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "지연"
+      "remark": "탑승구 변경"
     },
     {
       "direction": "departure",
