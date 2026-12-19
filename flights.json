@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T06:51:23.741Z",
+  "updatedAt": "2026-12-19T06:57:01.607Z",
   "schDate": "20261219",
   "departures": [
     {
@@ -98,21 +98,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승구 변경"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1545",
-      "std": "1545",
-      "etd": "1545",
-      "airline": "이스타항공",
-      "flightId": "ZE217",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "마감예정"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -172,6 +158,20 @@
     },
     {
       "direction": "departure",
+      "type": "국내",
+      "time": "1556",
+      "std": "1545",
+      "etd": "1556",
+      "airline": "이스타항공",
+      "flightId": "ZE217",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "출발"
+    },
+    {
+      "direction": "departure",
       "type": "국제",
       "time": "1600",
       "std": "1600",
@@ -196,7 +196,7 @@
       "origin": "서울/김포",
       "dest": "제주",
       "gate": "",
-      "remark": "탑승중"
+      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -210,7 +210,7 @@
       "origin": "서울/김포",
       "dest": "진주/사천",
       "gate": "",
-      "remark": "탑승장 입장"
+      "remark": "탑승중"
     },
     {
       "direction": "departure",
@@ -295,23 +295,37 @@
       "dest": "제주",
       "gate": "",
       "remark": "지연"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1640",
+      "std": "1640",
+      "etd": "1640",
+      "airline": "이스타항공",
+      "flightId": "ZE219",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "제주",
+      "gate": "",
+      "remark": "수속중"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1640",
+      "std": "1640",
+      "etd": "1640",
+      "airline": "에어부산",
+      "flightId": "BX8053",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "부산/김해",
+      "gate": "",
+      "remark": "탑승구 변경"
     }
   ],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1443",
-      "std": "1455",
-      "etd": "1443",
-      "airline": "트리니티항공",
-      "flightId": "TW716",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
@@ -350,20 +364,6 @@
       "flightId": "JL5235",
       "aircraft": "",
       "origin": "도쿄/하네다",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1511",
-      "std": "1455",
-      "etd": "1511",
-      "airline": "대한항공",
-      "flightId": "KE1206",
-      "aircraft": "",
-      "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
       "remark": "도착"
@@ -422,7 +422,7 @@
       "origin": "제주",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
@@ -434,6 +434,20 @@
       "flightId": "ZE214",
       "aircraft": "",
       "origin": "제주",
+      "dest": "서울/김포",
+      "gate": "",
+      "remark": "도착"
+    },
+    {
+      "direction": "arrival",
+      "type": "국제",
+      "time": "1554",
+      "std": "1610",
+      "etd": "1554",
+      "airline": "피치항공",
+      "flightId": "MM739",
+      "aircraft": "",
+      "origin": "오사카/간사이",
       "dest": "서울/김포",
       "gate": "",
       "remark": "착륙"
@@ -462,20 +476,6 @@
       "flightId": "BX8056",
       "aircraft": "",
       "origin": "부산/김해",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": ""
-    },
-    {
-      "direction": "arrival",
-      "type": "국제",
-      "time": "1610",
-      "std": "1610",
-      "etd": "1610",
-      "airline": "피치항공",
-      "flightId": "MM739",
-      "aircraft": "",
-      "origin": "오사카/간사이",
       "dest": "서울/김포",
       "gate": "",
       "remark": ""
