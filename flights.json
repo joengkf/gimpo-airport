@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T08:01:13.615Z",
+  "updatedAt": "2026-12-19T08:02:24.855Z",
   "schDate": "20261219",
   "departures": [
     {
@@ -71,20 +71,6 @@
       "dest": "여수",
       "gate": "",
       "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1640",
-      "std": "1640",
-      "etd": "1640",
-      "airline": "에어부산",
-      "flightId": "BX8053",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "부산/김해",
-      "gate": "",
-      "remark": "마감예정"
     },
     {
       "direction": "departure",
@@ -183,6 +169,20 @@
       "dest": "오사카/간사이",
       "gate": "",
       "remark": "마감예정"
+    },
+    {
+      "direction": "departure",
+      "type": "국내",
+      "time": "1701",
+      "std": "1640",
+      "etd": "1701",
+      "airline": "에어부산",
+      "flightId": "BX8053",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "부산/김해",
+      "gate": "",
+      "remark": "출발"
     },
     {
       "direction": "departure",
