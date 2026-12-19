@@ -1,35 +1,7 @@
 {
-  "updatedAt": "2026-12-19T07:05:01.576Z",
+  "updatedAt": "2026-12-19T07:06:46.378Z",
   "schDate": "20261219",
   "departures": [
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1527",
-      "std": "1505",
-      "etd": "1527",
-      "airline": "에어부산",
-      "flightId": "BX8423",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "제주",
-      "gate": "",
-      "remark": "출발"
-    },
-    {
-      "direction": "departure",
-      "type": "국내",
-      "time": "1529",
-      "std": "1505",
-      "etd": "1529",
-      "airline": "대한항공",
-      "flightId": "KE1833",
-      "aircraft": "",
-      "origin": "서울/김포",
-      "dest": "부산/김해",
-      "gate": "",
-      "remark": "출발"
-    },
     {
       "direction": "departure",
       "type": "국내",
@@ -323,23 +295,37 @@
       "dest": "부산/김해",
       "gate": "",
       "remark": "탑승구 변경"
+    },
+    {
+      "direction": "departure",
+      "type": "국제",
+      "time": "1650",
+      "std": "1650",
+      "etd": "1650",
+      "airline": "대한항공",
+      "flightId": "KE2119",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "오사카/간사이",
+      "gate": "",
+      "remark": "수속중"
+    },
+    {
+      "direction": "departure",
+      "type": "국제",
+      "time": "1650",
+      "std": "1650",
+      "etd": "1650",
+      "airline": "일본항공",
+      "flightId": "JL5150",
+      "aircraft": "",
+      "origin": "서울/김포",
+      "dest": "오사카/간사이",
+      "gate": "",
+      "remark": "수속중"
     }
   ],
   "arrivals": [
-    {
-      "direction": "arrival",
-      "type": "국내",
-      "time": "1515",
-      "std": "1505",
-      "etd": "1515",
-      "airline": "진에어",
-      "flightId": "LJ6354",
-      "aircraft": "",
-      "origin": "제주",
-      "dest": "서울/김포",
-      "gate": "",
-      "remark": "도착"
-    },
     {
       "direction": "arrival",
       "type": "국내",
@@ -436,7 +422,7 @@
       "origin": "부산/김해",
       "dest": "서울/김포",
       "gate": "",
-      "remark": "착륙"
+      "remark": "도착"
     },
     {
       "direction": "arrival",
